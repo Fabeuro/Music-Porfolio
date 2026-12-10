@@ -1,0 +1,96 @@
+---
+import Base from '../../layouts/Base.astro';
+import ProjectCard from '../../components/ProjectCard.astro';
+import { getProjects } from '../../lib/projects';
+
+const projects = await getProjects();
+const types = [...new Set(projects.map((p) => p.data.type))];
+---
+
+<Base title="Work" description="Albums, EPs, singles and scores.">
+  <section class="container section">
+    <header class="head">
+      <div>
+        <h1>Work</h1>
+        <p class="muted">{projects.length} projects — click one to open its track list.</p>
+      </div>
+      {
+        types.length > 1 && (
+          <div class="filters" role="group" aria-label="Filter by type">
+            <button class="filter" data-filter="all" aria-pressed="true">All</button>
+            {types.map((t) => (
+              <button class="filter" data-filter={t} aria-pressed="false">
+                {t}
+              </button>
+            ))}
+          </div>
+        )
+      }
+    </header>
+
+    <div class="grid">
+      {projects.map((p, i) => <ProjectCard project={p} eager={i < 4} />)}
+    </div>
+  </section>
+</Base>
+
+<script>
+  document.addEventListener('astro:page-load', () => {
+    const buttons = document.querySelectorAll<HTMLButtonElement>('[data-filter]');
+    const cards = document.querySelectorAll<HTMLElement>('.card[data-type]');
+
+    buttons.forEach((btn) =>
+      btn.addEventListener('click', () => {
+        const f = btn.dataset.filter;
+        buttons.forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
+        cards.forEach((c) => (c.hidden = f !== 'all' && c.dataset.type !== f));
+      }),
+    );
+  });
+</script>
+
+<style>
+  .head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 20px;
+    margin-bottom: 28px;
+  }
+
+  .head p {
+    margin-top: 8px;
+  }
+
+  .filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .filter {
+    height: 30px;
+    padding: 0 12px;
+    border: 1px solid var(--line-strong);
+    border-radius: 999px;
+    background: none;
+    font-size: 13px;
+    color: var(--muted);
+    transition: all 0.15s;
+  }
+
+  .filter:hover {
+    color: var(--text);
+  }
+
+  .filter[aria-pressed='true'] {
+    background: var(--text);
+    border-color: var(--text);
+    color: var(--bg);
+  }
+
+  :global(.card[hidden]) {
+    display: none;
+  }
+</style>

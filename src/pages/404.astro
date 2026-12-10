@@ -1,0 +1,35 @@
+---
+import Base from '../layouts/Base.astro';
+import Icon from '../components/Icon.astro';
+---
+
+<Base title="Not found">
+  <section class="container section wrap">
+    <p class="code mono">404</p>
+    <h1>This track doesn't exist.</h1>
+    <p class="lede">The page you're looking for was moved, renamed or never released.</p>
+    <div class="actions">
+      <a class="btn btn-primary" href="/">Back home</a>
+      <a class="btn" href="/projects">Browse work <Icon name="arrow-right" /></a>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .wrap {
+    display: grid;
+    gap: 16px;
+    justify-items: start;
+    padding-block: clamp(64px, 14vw, 140px);
+  }
+
+  .code {
+    color: var(--accent);
+  }
+
+  .actions {
+    display: flex;
+    gap: 10px;
+    margin-top: 8px;
+  }
+</style>

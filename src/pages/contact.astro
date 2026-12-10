@@ -1,0 +1,240 @@
+---
+import Base from '../layouts/Base.astro';
+import Icon from '../components/Icon.astro';
+import { site } from '../config';
+
+const endpoint = site.formEndpoint || `mailto:${site.email}`;
+const projectTypes = ['Film / TV score', 'Game soundtrack', 'Production / mixing', 'Sound design', 'Something else'];
+---
+
+<Base title="Contact" description={`Get in touch with ${site.name}.`}>
+  <section class="container section layout">
+    <div class="side">
+      <p class="eyebrow">Contact</p>
+      <h1>Let's make something.</h1>
+      <p class="lede">Tell me a bit about your project, timeline and budget. I usually reply within a couple of days.</p>
+
+      {site.availability && <p class="status">{site.availability}</p>}
+
+      <div class="email">
+        <a href={`mailto:${site.email}`} class="email-link"><Icon name="mail" /> {site.email}</a>
+        <button class="copy" data-copy={site.email} aria-label="Copy email address">
+          <Icon name="copy" size={16} class="i-copy" />
+          <Icon name="check" size={16} class="i-check" />
+        </button>
+      </div>
+
+      <ul class="socials">
+        {
+          site.socials.map((s) => (
+            <li>
+              <a href={s.url} target="_blank" rel="noopener noreferrer">
+                {s.label} <Icon name="external" size={14} />
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+
+    <form
+      class="form"
+      action={endpoint}
+      method="post"
+      enctype={site.formEndpoint ? undefined : 'text/plain'}
+      data-endpoint={site.formEndpoint}
+      data-email={site.email}
+    >
+      <div class="row">
+        <div class="field">
+          <label for="name">Name</label>
+          <input class="input" id="name" name="name" autocomplete="name" required />
+        </div>
+        <div class="field">
+          <label for="email">Email</label>
+          <input class="input" id="email" name="email" type="email" autocomplete="email" required />
+        </div>
+      </div>
+      <div class="field">
+        <label for="type">Project type</label>
+        <select class="input" id="type" name="type">
+          {projectTypes.map((t) => <option>{t}</option>)}
+        </select>
+      </div>
+      <div class="field">
+        <label for="message">Message</label>
+        <textarea class="input" id="message" name="message" rows="6" required></textarea>
+      </div>
+      <div class="submit">
+        <button class="btn btn-primary" type="submit">Send message <Icon name="arrow-right" /></button>
+        <p class="note muted" role="status" aria-live="polite"></p>
+      </div>
+    </form>
+  </section>
+</Base>
+
+<script>
+  document.addEventListener('astro:page-load', () => {
+    const form = document.querySelector<HTMLFormElement>('form.form');
+    if (!form) return;
+    const note = form.querySelector('.note') as HTMLElement;
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const data = new FormData(form);
+      const endpoint = form.dataset.endpoint;
+
+      // No backend configured → open the visitor's email app with the message filled in.
+      if (!endpoint) {
+        const subject = `${data.get('type')} — ${data.get('name')}`;
+        const body = `${data.get('message')}\n\n— ${data.get('name')} (${data.get('email')})`;
+        location.href = `mailto:${form.dataset.email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+        return;
+      }
+
+      note.textContent = 'Sending…';
+      try {
+        const res = await fetch(endpoint, { method: 'POST', body: data, headers: { Accept: 'application/json' } });
+        if (!res.ok) throw new Error();
+        form.reset();
+        note.textContent = 'Thanks! Your message is on its way.';
+      } catch {
+        note.textContent = `Something went wrong — email me directly at ${form.dataset.email}.`;
+      }
+    });
+
+    document.querySelectorAll<HTMLButtonElement>('[data-copy]').forEach((btn) =>
+      btn.addEventListener('click', async () => {
+        await navigator.clipboard.writeText(btn.dataset.copy!);
+        btn.classList.add('copied');
+        setTimeout(() => btn.classList.remove('copied'), 1600);
+      }),
+    );
+  });
+</script>
+
+<style>
+  .layout {
+    display: grid;
+    grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+    gap: clamp(28px, 6vw, 72px);
+    align-items: start;
+  }
+
+  .side {
+    display: grid;
+    gap: 18px;
+    justify-items: start;
+  }
+
+  .email {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin-top: 6px;
+  }
+
+  .email-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 17px;
+    font-weight: 500;
+  }
+
+  .email-link:hover {
+    color: var(--accent);
+  }
+
+  .copy {
+    display: grid;
+    place-items: center;
+    width: 32px;
+    height: 32px;
+    padding: 0;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    background: none;
+    color: var(--muted);
+    transition: color 0.15s, border-color 0.15s;
+  }
+
+  .copy:hover {
+    color: var(--text);
+    border-color: var(--line-strong);
+  }
+
+  .copy :global(.i-check),
+  .copy.copied :global(.i-copy) {
+    display: none;
+  }
+
+  .copy.copied :global(.i-check) {
+    display: block;
+    color: var(--accent);
+  }
+
+  .socials {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 18px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    font-size: 14px;
+  }
+
+  .socials a {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    color: var(--muted);
+    transition: color 0.15s;
+  }
+
+  .socials a:hover {
+    color: var(--text);
+  }
+
+  .form {
+    display: grid;
+    gap: 16px;
+    padding: clamp(20px, 3vw, 28px);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    background: var(--bg-elev);
+  }
+
+  .form .input {
+    background: var(--bg);
+  }
+
+  .row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+  }
+
+  .submit {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 14px;
+  }
+
+  .note {
+    font-size: 13px;
+  }
+
+  @media (max-width: 760px) {
+    .layout {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  @media (max-width: 460px) {
+    .row {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

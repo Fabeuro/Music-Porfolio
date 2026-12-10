@@ -1,0 +1,139 @@
+---
+import Base from '../layouts/Base.astro';
+import Cover from '../components/Cover.astro';
+import Icon from '../components/Icon.astro';
+import ProjectCard from '../components/ProjectCard.astro';
+import { site } from '../config';
+import { getProjects, projectHref, toQueue, year } from '../lib/projects';
+
+const projects = await getProjects();
+const featured = projects.find((p) => p.data.featured) ?? projects[0];
+const selected = projects.filter((p) => p !== featured).slice(0, 4);
+---
+
+<Base>
+  <section class="container section hero">
+    <div class="intro">
+      {site.availability && <p class="status">{site.availability}</p>}
+      <h1>{site.tagline}</h1>
+      <p class="lede">
+        I'm {site.name}, a {site.role.toLowerCase()} based in {site.location}. This is a placeholder intro — swap it for a
+        sentence or two about your sound.
+      </p>
+      <div class="actions" data-queue={JSON.stringify(toQueue(featured))}>
+        <button class="btn btn-primary" data-play="0" data-project-id={featured.id}>
+          <Icon name="play" /> Play latest
+        </button>
+        <a class="btn" href="/projects">Browse work</a>
+      </div>
+    </div>
+
+    <a class="feature" href={projectHref(featured)}>
+      <Cover title={featured.data.title} colors={featured.data.colors} cover={featured.data.cover} width={640} eager />
+      <div class="feature-meta">
+        <span class="eyebrow">Latest release</span>
+        <strong>{featured.data.title}</strong>
+        <span class="muted">{featured.data.type} · {year(featured.data.release)}</span>
+      </div>
+    </a>
+  </section>
+
+  <section class="container section">
+    <div class="section-head">
+      <h2>Selected work</h2>
+      <a href="/projects" class="link-arrow">All projects <Icon name="arrow-right" /></a>
+    </div>
+    <div class="grid">
+      {selected.map((p) => <ProjectCard project={p} />)}
+    </div>
+  </section>
+
+  <section class="container section">
+    <div class="cta">
+      <div>
+        <h2>Have a project in mind?</h2>
+        <p class="muted">Scores, productions, sound design — let's talk about what you're making.</p>
+      </div>
+      <a class="btn btn-primary" href="/contact">Get in touch <Icon name="arrow-right" /></a>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .hero {
+    display: grid;
+    grid-template-columns: minmax(0, 1.25fr) minmax(0, 0.75fr);
+    align-items: center;
+    gap: clamp(28px, 6vw, 72px);
+  }
+
+  .intro {
+    display: grid;
+    gap: 20px;
+    justify-items: start;
+  }
+
+  h1 {
+    max-width: 16ch;
+  }
+
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 4px;
+  }
+
+  .feature {
+    display: grid;
+    gap: 14px;
+  }
+
+  .feature :global(.cover) {
+    transition: transform 0.5s var(--ease);
+  }
+
+  .feature:hover :global(.cover) {
+    transform: scale(1.015) rotate(-0.6deg);
+  }
+
+  .feature-meta {
+    display: grid;
+    gap: 2px;
+    font-size: 14px;
+  }
+
+  .feature-meta strong {
+    font-size: 17px;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+  }
+
+  .cta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+    padding: clamp(22px, 4vw, 36px);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    background:
+      radial-gradient(80% 140% at 100% 0%, rgb(201 242 93 / 0.08), transparent 60%),
+      var(--bg-elev);
+  }
+
+  .cta p {
+    margin-top: 6px;
+  }
+
+  @media (max-width: 760px) {
+    .hero {
+      grid-template-columns: 1fr;
+    }
+
+    .feature {
+      max-width: 360px;
+    }
+  }
+</style>

@@ -1,0 +1,246 @@
+---
+import { render } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import Cover from '../../components/Cover.astro';
+import Icon from '../../components/Icon.astro';
+import TrackList from '../../components/TrackList.astro';
+import { getProjects, projectHref, toQueue, type Project } from '../../lib/projects';
+
+export async function getStaticPaths() {
+  const projects = await getProjects();
+  return projects.map((project, i) => ({
+    params: { slug: project.id },
+    props: {
+      project,
+      // Wraps around so every project has a neighbour on both sides.
+      newer: projects[(i - 1 + projects.length) % projects.length],
+      older: projects[(i + 1) % projects.length],
+    },
+  }));
+}
+
+interface Props {
+  project: Project;
+  newer: Project;
+  older: Project;
+}
+
+const { project, newer, older } = Astro.props;
+const { title, type, release, summary, colors, cover, tags, links, credits, tracks } = project.data;
+const { Content } = await render(project);
+const hasNotes = Boolean(project.body?.trim());
+const releaseDate = release.toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric', timeZone: 'UTC' });
+---
+
+<Base title={title} description={summary} image={cover?.src}>
+  <article class="container section">
+    <a href="/projects" class="link-arrow back"><Icon name="arrow-left" /> All work</a>
+
+    <header class="head">
+      <Cover title={title} colors={colors} cover={cover} width={560} eager class="art" />
+      <div class="info">
+        <p class="eyebrow">{type} · <time datetime={release.toISOString()}>{releaseDate}</time></p>
+        <h1>{title}</h1>
+        <p class="lede">{summary}</p>
+        {
+          tags.length > 0 && (
+            <ul class="tags">
+              {tags.map((t) => (
+                <li class="chip">{t}</li>
+              ))}
+            </ul>
+          )
+        }
+        <div class="actions" data-queue={JSON.stringify(toQueue(project))}>
+          <button class="btn btn-primary play-all" data-play="0" data-project-id={project.id}>
+            <Icon name="play" class="i-play" />
+            <Icon name="pause" class="i-pause" />
+            <span class="l-play">Play</span><span class="l-pause">Pause</span>
+          </button>
+          {
+            links.map((l) => (
+              <a class="btn" href={l.url} target="_blank" rel="noopener noreferrer">
+                {l.label} <Icon name="external" />
+              </a>
+            ))
+          }
+        </div>
+      </div>
+    </header>
+
+    <section class="block" aria-labelledby="tracks-h">
+      <div class="section-head">
+        <h2 id="tracks-h">Tracks</h2>
+        <span class="muted">{tracks.length} {tracks.length === 1 ? 'track' : 'tracks'}</span>
+      </div>
+      <TrackList project={project} />
+    </section>
+
+    {
+      (hasNotes || credits.length > 0) && (
+        <section class="block details">
+          {hasNotes && (
+            <div>
+              <h2>Notes</h2>
+              <div class="prose">
+                <Content />
+              </div>
+            </div>
+          )}
+          {credits.length > 0 && (
+            <div>
+              <h2>Credits</h2>
+              <dl class="credits">
+                {credits.map((c) => (
+                  <div>
+                    <dt>{c.role}</dt>
+                    <dd>{c.name}</dd>
+                  </div>
+                ))}
+              </dl>
+            </div>
+          )}
+        </section>
+      )
+    }
+
+    {
+      newer.id !== project.id && (
+        <nav class="pager" aria-label="More projects">
+          <a href={projectHref(newer)}>
+            <span class="eyebrow">Previous</span>
+            <span>{newer.data.title}</span>
+          </a>
+          <a href={projectHref(older)} class="next">
+            <span class="eyebrow">Next</span>
+            <span>{older.data.title}</span>
+          </a>
+        </nav>
+      )
+    }
+  </article>
+</Base>
+
+<style>
+  .back {
+    margin-bottom: 24px;
+  }
+
+  .head {
+    display: grid;
+    grid-template-columns: minmax(0, 300px) minmax(0, 1fr);
+    align-items: end;
+    gap: clamp(20px, 4vw, 44px);
+  }
+
+  .info {
+    display: grid;
+    gap: 14px;
+    justify-items: start;
+  }
+
+  .tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 6px;
+  }
+
+  .play-all :global(.i-pause),
+  .play-all .l-pause,
+  .play-all.is-playing :global(.i-play),
+  .play-all.is-playing .l-play {
+    display: none;
+  }
+
+  .play-all.is-playing :global(.i-pause),
+  .play-all.is-playing .l-pause {
+    display: inline;
+  }
+
+  .block {
+    margin-top: clamp(36px, 6vw, 56px);
+  }
+
+  .details {
+    display: grid;
+    grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+    gap: clamp(24px, 5vw, 56px);
+  }
+
+  .details h2 {
+    margin-bottom: 14px;
+  }
+
+  .credits {
+    display: grid;
+    margin: 0;
+  }
+
+  .credits div {
+    display: flex;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 9px 0;
+    border-bottom: 1px solid var(--line);
+    font-size: 14px;
+  }
+
+  .credits dt {
+    color: var(--muted);
+  }
+
+  .credits dd {
+    margin: 0;
+    text-align: right;
+  }
+
+  .pager {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin-top: clamp(40px, 6vw, 64px);
+  }
+
+  .pager a {
+    display: grid;
+    gap: 4px;
+    padding: 16px 18px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    font-weight: 500;
+    transition: background 0.15s, border-color 0.15s;
+  }
+
+  .pager a:hover {
+    background: var(--bg-elev);
+    border-color: var(--line-strong);
+  }
+
+  .pager .next {
+    text-align: right;
+  }
+
+  @media (max-width: 700px) {
+    .head {
+      grid-template-columns: 1fr;
+    }
+
+    .head :global(.art) {
+      max-width: 260px;
+    }
+
+    .details {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

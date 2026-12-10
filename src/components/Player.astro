@@ -1,0 +1,514 @@
+---
+/**
+ * Global audio player. It lives in the base layout and is persisted across
+ * page navigations (transition:persist), so music keeps playing while
+ * visitors browse.
+ *
+ * Anything on the page can start playback with two attributes:
+ *   <div data-queue='[...QueueTrack JSON...]'>
+ *     <button data-play="0">Play first track</button>
+ *   </div>
+ * Add data-track-id / data-project-id to get .is-current / .is-playing classes.
+ */
+import Icon from './Icon.astro';
+import { site } from '../config';
+---
+
+<aside id="player" class="player" aria-label="Audio player" data-artist={site.name} data-hidden inert transition:persist>
+  <audio preload="metadata"></audio>
+  <div class="bar-mobile" aria-hidden="true"><span data-el="bar"></span></div>
+
+  <div class="inner">
+    <a class="meta" href="/" data-el="link">
+      <span class="thumb" data-el="thumb"></span>
+      <span class="text">
+        <span class="title" data-el="title">Nothing playing</span>
+        <span class="sub" data-el="sub"></span>
+      </span>
+    </a>
+
+    <div class="center">
+      <div class="controls">
+        <button class="ctl hide-xs" data-action="prev" aria-label="Previous track"><Icon name="prev" size={17} /></button>
+        <button class="ctl play" data-action="toggle" aria-label="Play">
+          <Icon name="play" class="i-play" size={16} />
+          <Icon name="pause" class="i-pause" size={16} />
+        </button>
+        <button class="ctl" data-action="next" aria-label="Next track"><Icon name="next" size={17} /></button>
+      </div>
+      <div class="seek">
+        <span class="time mono" data-el="cur">0:00</span>
+        <input type="range" class="range" data-el="seek" min="0" max="1000" step="1" value="0" aria-label="Seek" />
+        <span class="time mono" data-el="dur">0:00</span>
+      </div>
+    </div>
+
+    <div class="right">
+      <button class="ctl" data-action="mute" aria-label="Mute">
+        <Icon name="volume" class="i-vol" />
+        <Icon name="mute" class="i-mute" />
+      </button>
+      <input type="range" class="range volume" data-el="volume" min="0" max="1" step="0.01" value="0.9" aria-label="Volume" />
+      <button class="ctl" data-action="close" aria-label="Close player"><Icon name="close" size={16} /></button>
+    </div>
+  </div>
+</aside>
+
+<script>
+  import type { QueueTrack } from '../lib/projects';
+
+  const root = document.getElementById('player') as HTMLElement;
+  const audio = root.querySelector('audio') as HTMLAudioElement;
+  const el = <T extends HTMLElement = HTMLElement>(name: string) =>
+    root.querySelector(`[data-el="${name}"]`) as T;
+
+  const ui = {
+    link: el<HTMLAnchorElement>('link'),
+    thumb: el('thumb'),
+    title: el('title'),
+    sub: el('sub'),
+    cur: el('cur'),
+    dur: el('dur'),
+    seek: el<HTMLInputElement>('seek'),
+    volume: el<HTMLInputElement>('volume'),
+    bar: el('bar'),
+    toggle: root.querySelector('[data-action="toggle"]') as HTMLButtonElement,
+  };
+
+  let queue: QueueTrack[] = [];
+  let index = -1;
+  let dragging = false;
+
+  const current = () => queue[index];
+
+  const fmt = (s: number) => {
+    if (!Number.isFinite(s) || s < 0) return '0:00';
+    const m = Math.floor(s / 60);
+    return `${m}:${Math.floor(s % 60).toString().padStart(2, '0')}`;
+  };
+
+  const setFill = (input: HTMLInputElement) => {
+    const pct = ((+input.value - +input.min) / (+input.max - +input.min)) * 100;
+    input.style.setProperty('--fill', `${pct}%`);
+  };
+
+  /* ---------- Playback ---------- */
+  function load(i: number) {
+    const t = queue[i];
+    if (!t) return;
+    index = i;
+    audio.src = t.src;
+    audio.play().catch(() => {});
+
+    ui.title.textContent = t.title;
+    ui.sub.textContent = t.project;
+    ui.link.href = t.href;
+    ui.thumb.style.background = t.cover
+      ? `center / cover url("${t.cover}")`
+      : `radial-gradient(120% 90% at 15% 10%, ${t.colors[0]}, transparent 60%), radial-gradient(100% 100% at 90% 100%, ${t.colors[1]}, transparent 65%), #121216`;
+    ui.cur.textContent = '0:00';
+    ui.dur.textContent = '0:00';
+    ui.seek.value = '0';
+    setFill(ui.seek);
+
+    root.removeAttribute('data-hidden');
+    root.inert = false;
+    updateMediaSession(t);
+    sync();
+  }
+
+  const toggle = () => {
+    if (!current()) return;
+    audio.paused ? audio.play().catch(() => {}) : audio.pause();
+  };
+
+  const next = () => {
+    if (index < queue.length - 1) load(index + 1);
+    else {
+      audio.pause();
+      audio.currentTime = 0;
+    }
+  };
+
+  const prev = () => {
+    if (audio.currentTime > 3 || index <= 0) audio.currentTime = 0;
+    else load(index - 1);
+  };
+
+  function close() {
+    audio.pause();
+    audio.removeAttribute('src');
+    audio.load();
+    queue = [];
+    index = -1;
+    root.setAttribute('data-hidden', '');
+    root.inert = true;
+    sync();
+  }
+
+  /* ---------- Reflect state on the page ---------- */
+  function sync() {
+    const t = current();
+    const playing = !!t && !audio.paused;
+    const html = document.documentElement;
+    html.toggleAttribute('data-playing', playing);
+    if (t) html.dataset.player = 'on';
+    else delete html.dataset.player;
+
+    root.toggleAttribute('data-playing', playing);
+    ui.toggle.setAttribute('aria-label', playing ? 'Pause' : 'Play');
+
+    document.querySelectorAll<HTMLElement>('[data-track-id]').forEach((n) => {
+      const on = !!t && n.dataset.trackId === t.id;
+      n.classList.toggle('is-current', on);
+      n.classList.toggle('is-playing', on && playing);
+    });
+    document.querySelectorAll<HTMLElement>('[data-project-id]').forEach((n) => {
+      const on = !!t && n.dataset.projectId === t.pid;
+      n.classList.toggle('is-current', on);
+      n.classList.toggle('is-playing', on && playing);
+    });
+  }
+
+  /* ---------- Page triggers (event delegation survives navigation) ---------- */
+  document.addEventListener('click', (e) => {
+    const btn = (e.target as Element).closest<HTMLElement>('[data-play]');
+    if (!btn) return;
+    const holder = btn.closest<HTMLElement>('[data-queue]');
+    if (!holder?.dataset.queue) return;
+    e.preventDefault();
+
+    const q = JSON.parse(holder.dataset.queue) as QueueTrack[];
+    const i = Number(btn.dataset.play) || 0;
+    const t = current();
+    const sameTarget = btn.dataset.projectId ? t?.pid === btn.dataset.projectId : t?.id === q[i]?.id;
+
+    if (t && sameTarget) return toggle();
+    queue = q;
+    load(i);
+  });
+
+  root.addEventListener('click', (e) => {
+    const action = (e.target as Element).closest<HTMLElement>('[data-action]')?.dataset.action;
+    if (action === 'toggle') toggle();
+    else if (action === 'next') next();
+    else if (action === 'prev') prev();
+    else if (action === 'close') close();
+    else if (action === 'mute') audio.muted = !audio.muted;
+  });
+
+  document.addEventListener('keydown', (e) => {
+    if (e.code !== 'Space' || !current()) return;
+    const target = e.target as HTMLElement;
+    if (target.closest('input, textarea, select, button, a, [contenteditable]')) return;
+    e.preventDefault();
+    toggle();
+  });
+
+  // The router swaps <html> attributes on navigation — re-apply ours.
+  document.addEventListener('astro:after-swap', sync);
+  document.addEventListener('astro:page-load', sync);
+
+  /* ---------- Audio events ---------- */
+  audio.addEventListener('play', sync);
+  audio.addEventListener('pause', sync);
+  audio.addEventListener('ended', next);
+  audio.addEventListener('durationchange', () => (ui.dur.textContent = fmt(audio.duration)));
+  audio.addEventListener('timeupdate', () => {
+    if (dragging || !audio.duration) return;
+    const pct = audio.currentTime / audio.duration;
+    ui.cur.textContent = fmt(audio.currentTime);
+    ui.seek.value = String(Math.round(pct * 1000));
+    setFill(ui.seek);
+    ui.bar.style.width = `${pct * 100}%`;
+  });
+
+  /* ---------- Seek ---------- */
+  ui.seek.addEventListener('input', () => {
+    dragging = true;
+    setFill(ui.seek);
+    ui.cur.textContent = fmt((+ui.seek.value / 1000) * (audio.duration || 0));
+  });
+  ui.seek.addEventListener('change', () => {
+    if (audio.duration) audio.currentTime = (+ui.seek.value / 1000) * audio.duration;
+    dragging = false;
+  });
+
+  /* ---------- Volume (remembered between visits) ---------- */
+  const saved = parseFloat(localStorage.getItem('player:volume') ?? '');
+  audio.volume = Number.isFinite(saved) ? saved : 0.9;
+  ui.volume.value = String(audio.volume);
+  setFill(ui.volume);
+
+  ui.volume.addEventListener('input', () => {
+    audio.volume = +ui.volume.value;
+    audio.muted = false;
+    setFill(ui.volume);
+    localStorage.setItem('player:volume', ui.volume.value);
+  });
+  audio.addEventListener('volumechange', () => {
+    root.toggleAttribute('data-muted', audio.muted || audio.volume === 0);
+  });
+
+  /* ---------- OS media keys / lock screen ---------- */
+  function updateMediaSession(t: QueueTrack) {
+    if (!('mediaSession' in navigator)) return;
+    navigator.mediaSession.metadata = new MediaMetadata({
+      title: t.title,
+      artist: root.dataset.artist,
+      album: t.project,
+      artwork: t.cover ? [{ src: new URL(t.cover, location.href).href }] : [],
+    });
+  }
+
+  if ('mediaSession' in navigator) {
+    const ms = navigator.mediaSession;
+    ms.setActionHandler('play', () => audio.play());
+    ms.setActionHandler('pause', () => audio.pause());
+    ms.setActionHandler('nexttrack', next);
+    ms.setActionHandler('previoustrack', prev);
+    ms.setActionHandler('seekto', (d) => {
+      if (d.seekTime != null) audio.currentTime = d.seekTime;
+    });
+  }
+</script>
+
+<style>
+  .player {
+    position: fixed;
+    inset: auto 0 0 0;
+    z-index: 60;
+    height: var(--player-h);
+    background: rgb(17 17 21 / 0.86);
+    backdrop-filter: saturate(160%) blur(18px);
+    -webkit-backdrop-filter: saturate(160%) blur(18px);
+    border-top: 1px solid var(--line);
+    transition: transform 0.35s var(--ease);
+  }
+
+  .player[data-hidden] {
+    transform: translateY(110%);
+  }
+
+  .inner {
+    height: 100%;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr) minmax(0, 1fr);
+    align-items: center;
+    gap: 20px;
+    padding-inline: var(--pad);
+    max-width: 1400px;
+    margin-inline: auto;
+  }
+
+  /* Meta */
+  .meta {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-width: 0;
+  }
+
+  .thumb {
+    flex: none;
+    width: 44px;
+    height: 44px;
+    border-radius: 8px;
+    background: var(--bg-hover);
+    box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.08);
+  }
+
+  .text {
+    display: grid;
+    min-width: 0;
+    line-height: 1.3;
+  }
+
+  .title,
+  .sub {
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+
+  .title {
+    font-size: 14px;
+    font-weight: 500;
+  }
+
+  .sub {
+    font-size: 12px;
+    color: var(--muted);
+  }
+
+  .meta:hover .sub {
+    color: var(--text);
+  }
+
+  /* Controls */
+  .center {
+    display: grid;
+    gap: 4px;
+    justify-items: center;
+  }
+
+  .controls {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .ctl {
+    display: grid;
+    place-items: center;
+    width: 32px;
+    height: 32px;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: none;
+    color: var(--muted);
+    transition: color 0.15s, background 0.15s, transform 0.15s;
+  }
+
+  .ctl:hover {
+    color: var(--text);
+  }
+
+  .ctl.play {
+    width: 34px;
+    height: 34px;
+    background: var(--text);
+    color: var(--bg);
+  }
+
+  .ctl.play:hover {
+    transform: scale(1.06);
+  }
+
+  .ctl :global(.i-pause),
+  .player[data-playing] .ctl :global(.i-play),
+  .ctl :global(.i-mute),
+  .player[data-muted] .ctl :global(.i-vol) {
+    display: none;
+  }
+
+  .player[data-playing] .ctl :global(.i-pause),
+  .player[data-muted] .ctl :global(.i-mute) {
+    display: block;
+  }
+
+  .seek {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    max-width: 520px;
+  }
+
+  .time {
+    width: 36px;
+    font-size: 11px;
+    color: var(--dim);
+  }
+
+  .time:first-child {
+    text-align: right;
+  }
+
+  .right {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 6px;
+  }
+
+  .volume {
+    width: 96px;
+  }
+
+  /* Range inputs */
+  .range {
+    flex: 1;
+    height: 16px;
+    margin: 0;
+    -webkit-appearance: none;
+    appearance: none;
+    background: linear-gradient(to right, var(--text) var(--fill, 0%), rgb(255 255 255 / 0.16) var(--fill, 0%)) center / 100% 4px no-repeat;
+    border-radius: 99px;
+    cursor: pointer;
+  }
+
+  .range:hover {
+    background-image: linear-gradient(to right, var(--accent) var(--fill, 0%), rgb(255 255 255 / 0.16) var(--fill, 0%));
+  }
+
+  .range::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    background: var(--text);
+    opacity: 0;
+    transition: opacity 0.15s;
+  }
+
+  .range::-moz-range-thumb {
+    width: 12px;
+    height: 12px;
+    border: 0;
+    border-radius: 50%;
+    background: var(--text);
+    opacity: 0;
+    transition: opacity 0.15s;
+  }
+
+  .range:hover::-webkit-slider-thumb,
+  .range:focus-visible::-webkit-slider-thumb {
+    opacity: 1;
+  }
+
+  .range:hover::-moz-range-thumb,
+  .range:focus-visible::-moz-range-thumb {
+    opacity: 1;
+  }
+
+  /* Thin progress line, mobile only */
+  .bar-mobile {
+    display: none;
+    position: absolute;
+    inset: 0 0 auto 0;
+    height: 2px;
+    background: var(--line);
+  }
+
+  .bar-mobile span {
+    display: block;
+    height: 100%;
+    width: 0;
+    background: var(--accent);
+  }
+
+  @media (max-width: 760px) {
+    .inner {
+      grid-template-columns: minmax(0, 1fr) auto auto;
+      gap: 8px;
+    }
+
+    .seek,
+    .volume,
+    .right [data-action='mute'] {
+      display: none;
+    }
+
+    .bar-mobile {
+      display: block;
+    }
+  }
+
+  @media (max-width: 380px) {
+    .hide-xs {
+      display: none;
+    }
+  }
+</style>

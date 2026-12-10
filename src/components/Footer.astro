@@ -1,0 +1,54 @@
+---
+import { site } from '../config';
+---
+
+<footer class="footer">
+  <div class="container inner">
+    <p class="muted">© {new Date().getFullYear()} {site.name}</p>
+    <ul>
+      {
+        site.socials.map((s) => (
+          <li>
+            <a href={s.url} target="_blank" rel="noopener noreferrer">
+              {s.label}
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+</footer>
+
+<style>
+  .footer {
+    border-top: 1px solid var(--line);
+    font-size: 13px;
+  }
+
+  .inner {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px 24px;
+    padding-block: 22px;
+  }
+
+  ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 18px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  a {
+    color: var(--muted);
+    transition: color 0.15s;
+  }
+
+  a:hover {
+    color: var(--text);
+  }
+</style>
