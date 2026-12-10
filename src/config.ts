@@ -15,10 +15,11 @@ export const site = {
   availability: 'Open for commissions from early 2027',
 
   /**
-   * Optional form backend (e.g. a Formspree endpoint like https://formspree.io/f/abcd1234).
+   * Where the contact form sends messages. FormSubmit (formsubmit.co) emails each message to the
+   * address in the URL; the very first message sends you an "Activate Form" link to click once.
    * Leave empty and the contact form opens the visitor's email app instead.
    */
-  formEndpoint: '',
+  formEndpoint: 'https://formsubmit.co/ajax/matheo.fmourot@gmail.com',
 
   socials: [
     { label: 'LinkedIn', url: 'https://www.linkedin.com/in/matheo-mourot/' },

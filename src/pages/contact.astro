@@ -3,7 +3,8 @@ import Base from '../layouts/Base.astro';
 import Icon from '../components/Icon.astro';
 import { site } from '../config';
 
-const endpoint = site.formEndpoint || `mailto:${site.email}`;
+// Without JavaScript the form posts to FormSubmit's regular page (not its /ajax/ address).
+const endpoint = site.formEndpoint ? site.formEndpoint.replace('/ajax/', '/') : `mailto:${site.email}`;
 const projectTypes = ['Film / TV score', 'Game soundtrack', 'Production / mixing', 'Sound design', 'Something else'];
 ---
 
@@ -71,8 +72,10 @@ const projectTypes = ['Film / TV score', 'Game soundtrack', 'Production / mixing
         <label for="message">Message</label>
         <textarea class="input" id="message" name="message" rows="6" required></textarea>
       </div>
+      <!-- Spam trap: people never see or fill this, bots often do, and FormSubmit drops those. -->
+      <input class="trap" type="text" name="_honey" tabindex="-1" autocomplete="off" aria-hidden="true" />
       <div class="submit">
-        <button class="btn btn-primary" type="submit">Send message <Icon name="arrow-right" /></button>
+        <button class="btn btn-primary" type="submit" data-send>Send message <Icon name="arrow-right" /></button>
         <p class="note muted" role="status" aria-live="polite"></p>
       </div>
     </form>
@@ -98,14 +101,40 @@ const projectTypes = ['Film / TV score', 'Game soundtrack', 'Production / mixing
         return;
       }
 
+      const button = form.querySelector<HTMLButtonElement>('[data-send]');
+      // Subject line and layout of the email you receive. Replies go to the visitor's address.
+      data.set('_subject', `${data.get('type')} from ${data.get('name')}`);
+      data.set('_template', 'table');
+
       note.textContent = 'Sending…';
+      if (button) button.disabled = true;
+      // The form service can be slow to answer: say so instead of looking frozen, and give up after 90 s.
+      const slow = setTimeout(() => (note.textContent = 'Still sending, this can take a little while…'), 6000);
+      const abort = new AbortController();
+      const limit = setTimeout(() => abort.abort(), 90000);
       try {
-        const res = await fetch(endpoint, { method: 'POST', body: data, headers: { Accept: 'application/json' } });
-        if (!res.ok) throw new Error();
+        const res = await fetch(endpoint, {
+          method: 'POST',
+          body: JSON.stringify(Object.fromEntries(data)),
+          headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+          signal: abort.signal,
+        });
+        const reply = await res.json().catch(() => ({}));
+        // FormSubmit answers 200 with success "false" when it won't deliver (e.g. the form isn't activated yet).
+        if (!res.ok || String(reply.success) !== 'true') {
+          note.textContent = reply.message
+            ? `${reply.message} You can also email me at ${form.dataset.email}.`
+            : `Something went wrong. Email me directly at ${form.dataset.email}.`;
+          return;
+        }
         form.reset();
         note.textContent = 'Thanks! Your message is on its way.';
       } catch {
         note.textContent = `Something went wrong. Email me directly at ${form.dataset.email}.`;
+      } finally {
+        clearTimeout(slow);
+        clearTimeout(limit);
+        if (button) button.disabled = false;
       }
     });
 
@@ -282,6 +311,14 @@ const projectTypes = ['Film / TV score', 'Game soundtrack', 'Production / mixing
 
   .note {
     font-size: 13px;
+  }
+
+  .trap {
+    position: absolute;
+    left: -9999px;
+    width: 1px;
+    height: 1px;
+    opacity: 0;
   }
 
   @media (max-width: 760px) {
