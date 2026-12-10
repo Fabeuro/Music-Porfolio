@@ -18,6 +18,7 @@ tracks:
     note: ''
 videos: []
 cover: covers/image_2026-12-10_015618171.png
+backdrop: backdrops/image_2026-12-10_121441054.webp
 colors:
   - '#2bc6d5'
   - '#111828'
