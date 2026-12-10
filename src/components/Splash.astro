@@ -1,0 +1,718 @@
+---
+/**
+ * Full-screen landing poster with the name in giant type.
+ *
+ * The poster is drawn twice, in two halves cut along a diagonal. It stays pinned
+ * while the page scrolls up underneath; scrolling pulls the halves apart (and
+ * shifts the pieces inside them) until the content below is fully revealed.
+ * The content that follows must have class "after-splash": its top margin is
+ * the scroll distance the reveal takes.
+ */
+import { getImage } from 'astro:assets';
+import { site } from '../config';
+import { getProjects } from '../lib/projects';
+
+const [first, ...rest] = site.name.split(' ');
+const last = rest.join(' ');
+const halves = ['a', 'b'] as const;
+// Long enough that half of it still spans the whole band while it scrolls.
+const tape = 'Game audio // MM-26 // Score // SFX // Unity // '.repeat(14);
+// The film strip shows the project covers as frames (colour blocks for projects without art).
+const shots = await Promise.all(
+  (await getProjects()).map(async (p) => ({
+    src: p.data.cover ? (await getImage({ src: p.data.cover, width: 240, format: 'webp' })).src : undefined,
+    colors: p.data.colors,
+  })),
+);
+// Enough frames to span the band, then doubled so the loop is seamless.
+const set = shots.length ? Array.from({ length: Math.max(1, Math.ceil(20 / shots.length)) }, () => shots).flat() : [];
+const reel = [...set, ...set];
+const bars = [3, 1, 2, 1, 3, 2, 1, 1, 3, 1, 2, 3, 1, 2, 1, 3, 2, 1, 1, 2];
+---
+
+<div class="splash" data-splash>
+  <h1 class="sr-only">{site.name}</h1>
+  {
+    halves.map((h) => (
+      <div class:list={['half', h]} aria-hidden="true">
+        <div class="poster">
+          <div class="slab" />
+          <p class="ghost" data-layer="ghost">Score / SFX / Games</p>
+          <div class="band lime" data-layer="lime">
+            <div class="band-in">
+              <span class="run">{tape}</span>
+            </div>
+          </div>
+          <div class="band film" data-layer="film">
+            <div class="band-in">
+              <span class="run reel">
+                {reel.map((shot) => (
+                  <span class="cell">
+                    {shot.src ? (
+                      <img src={shot.src} alt="" width="240" height="166" loading="eager" decoding="async" />
+                    ) : (
+                      <span class="blank" style={`--c1:${shot.colors[0]};--c2:${shot.colors[1]}`} />
+                    )}
+                  </span>
+                ))}
+              </span>
+            </div>
+          </div>
+          <svg class="reticle" data-layer="reticle" viewBox="-100 -100 200 200">
+            <g class="draw">
+              <circle r="96" class="thin" />
+              <circle r="70" class="dash" />
+              <circle r="44" class="thin" />
+              <path d="M-100 0H-52M52 0H100M0-100V-52M0 52V100" class="thick" />
+              <path d="M-8 0H8M0-8V8" class="thick" />
+            </g>
+            <g class="spin">
+              <path d="M0-70A70 70 0 0 1 60.6-35" class="arc" />
+            </g>
+          </svg>
+          <div class="hz hazard" data-layer="hz" />
+          <p class="corner tl" data-layer="tl">
+            <span class="in">
+              ▶ Portfolio_2026
+              <br />
+              MM_ID NR-04
+            </span>
+          </p>
+          <p class="corner tr" data-layer="tr">
+            <span class="in">
+              34.05N / 118.24W
+              <br />
+              {site.location}
+            </span>
+          </p>
+
+          <div class="name">
+            <p class="kicker" data-layer="kicker">
+              <span class="in">Game composer / Sound designer / Game developer</span>
+            </p>
+            <span class="line l1" data-layer="l1">
+              <span class="in">{first}</span>
+            </span>
+            <span class="line l2" data-layer="l2">
+              <span class="in">{last}</span>
+            </span>
+            <div class="meta" data-layer="meta">
+              <span class="in">
+                <svg class="hexes" viewBox="0 0 92 40">
+                  <path d="M10 2h20l10 18-10 18H10L0 20z" class="hex-fill" />
+                  <text x="20" y="25">01</text>
+                  <path d="M58 3h18l9 17-9 17H58l-9-17z" class="hex-line" />
+                  <path d="M61 14l12 12M73 14L61 26" class="hex-line" />
+                </svg>
+                <svg class="barcode" viewBox="0 0 60 28">
+                  {bars.reduce<{ x: number; els: { x: number; w: number }[] }>(
+                    (acc, w) => ({ x: acc.x + w + 1.4, els: [...acc.els, { x: acc.x, w }] }),
+                    { x: 0, els: [] },
+                  ).els.map((b) => (
+                    <rect x={b.x} y="0" width={b.w} height="28" />
+                  ))}
+                </svg>
+                <span class="meta-text">
+                  Score / SFX / Dev
+                  <br />
+                  {site.availability}
+                </span>
+              </span>
+            </div>
+          </div>
+
+          <svg class="edge" data-layer="edge" viewBox="0 0 100 100" preserveAspectRatio="none">
+            <line x1="0" y1="70" x2="100" y2="40" vector-effect="non-scaling-stroke" />
+          </svg>
+        </div>
+      </div>
+    ))
+  }
+  <p class="cue" data-layer="cue" aria-hidden="true">
+    Scroll
+    <svg viewBox="0 0 12 12" width="12" height="12"><path d="M2 4l4 4 4-4" /></svg>
+  </p>
+</div>
+
+<noscript>
+  <style is:inline>
+    .splash { position: relative !important; top: 0 !important; margin-bottom: 0 !important; }
+    .after-splash { margin-top: 0 !important; }
+  </style>
+</noscript>
+
+<style>
+  .splash {
+    --h: max(460px, calc(100svh - var(--header-h)));
+    --name: min(28vw, 30svh, 340px);
+    position: sticky;
+    top: var(--header-h);
+    z-index: 20;
+    height: var(--h);
+    margin-bottom: calc(-1 * var(--h));
+    pointer-events: none;
+    overflow: hidden;
+  }
+
+  .splash {
+    --name-shadow: 0.02em 0.035em 0.07em rgb(14 14 16 / 0.28);
+  }
+
+  :global(html[data-theme='dark']) .splash {
+    --name-shadow: 0.035em 0.045em 0 rgb(0 0 0 / 0.85), 0 0.03em 0.16em rgb(0 0 0 / 0.55);
+  }
+
+  .splash[data-done] {
+    visibility: hidden;
+  }
+
+  /* Each half shows its side of the diagonal cut. */
+  .half {
+    position: absolute;
+    inset: 0;
+  }
+
+  /* Half A reaches a couple of pixels under half B so no hairline shows along the cut. */
+  .half.a {
+    clip-path: polygon(0 0, 100% 0, 100% calc(40% + 3px), 0 calc(70% + 3px));
+  }
+
+  .half.b {
+    clip-path: polygon(0 70%, 100% 40%, 100% 100%, 0 100%);
+  }
+
+  .poster {
+    position: absolute;
+    inset: 0;
+    background: var(--bg);
+  }
+
+  /* A big pale slanted panel behind everything. */
+  .slab {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(112deg, transparent 0 52%, rgb(var(--art) / 0.045) 52% 78%, transparent 78%);
+  }
+
+  /* The tear line only shows once scrolling starts, so it never cuts through the name. */
+  .edge {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+  }
+
+  .edge line {
+    stroke-width: 10;
+  }
+
+  .a .edge line {
+    stroke: var(--accent);
+  }
+
+  .b .edge line {
+    stroke: var(--text);
+  }
+
+  /* ---------- Bands ---------- */
+  .band {
+    position: absolute;
+    left: -30%;
+    width: 160%;
+    rotate: -18deg;
+    overflow: hidden;
+  }
+
+  .band-in {
+    height: 100%;
+    animation: band-in 0.7s var(--ease-io) both;
+    animation-delay: 0.25s;
+  }
+
+  .lime {
+    top: 50%;
+    height: clamp(64px, 12svh, 120px);
+  }
+
+  .lime .band-in {
+    display: flex;
+    align-items: flex-start;
+    background: var(--accent);
+    box-shadow: inset 0 -3px 0 var(--ink);
+  }
+
+  /* Film strip: frames of cover art between two rows of sprocket holes. It is drawn
+     in the text colour, so it stands out on both the light and the dark page. */
+  .film {
+    --fh: clamp(54px, 9.5svh, 92px);
+    --edge: 17px;
+    top: 76%;
+    height: calc(var(--fh) + 2 * var(--edge));
+  }
+
+  .film .band-in {
+    display: flex;
+    background: var(--text);
+    animation-delay: 0.35s;
+  }
+
+  .run {
+    display: inline-flex;
+    white-space: nowrap;
+    animation: run 40s linear infinite;
+  }
+
+  .lime .run {
+    padding: 8px 0 0;
+    font: 700 11px/1 var(--mono);
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--ink);
+  }
+
+  .reel {
+    animation-direction: reverse;
+    animation-duration: 70s;
+  }
+
+  .cell {
+    position: relative;
+    flex: none;
+    width: calc(var(--fh) * 1.45 + 12px);
+    height: 100%;
+    padding: var(--edge) 6px;
+  }
+
+  /* Sprocket holes: cut in the page colour, spaced evenly across each frame. */
+  .cell::before,
+  .cell::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    height: 8px;
+    background: var(--bg);
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='8'%3E%3Crect x='4' width='8' height='8' rx='2'/%3E%3C/svg%3E")
+      0 0 / 16px 8px;
+    mask-repeat: round no-repeat;
+  }
+
+  .cell::before {
+    top: 4.5px;
+  }
+
+  .cell::after {
+    bottom: 4.5px;
+  }
+
+  .cell img,
+  .blank {
+    display: block;
+    width: 100%;
+    height: 100%;
+    border-radius: 3px;
+    object-fit: cover;
+  }
+
+  .blank {
+    background: linear-gradient(135deg, var(--c1), var(--c2));
+  }
+
+  /* ---------- Ornaments ---------- */
+  .reticle {
+    position: absolute;
+    right: 7vw;
+    top: 9%;
+    width: min(52svh, 40vw);
+    height: auto;
+    overflow: visible;
+  }
+
+  .reticle .thin,
+  .reticle .dash,
+  .reticle .thick,
+  .reticle .arc {
+    fill: none;
+    vector-effect: non-scaling-stroke;
+  }
+
+  .reticle .thin {
+    stroke: rgb(var(--art) / 0.35);
+    stroke-width: 1;
+  }
+
+  .reticle .dash {
+    stroke: rgb(var(--art) / 0.5);
+    stroke-width: 1;
+    stroke-dasharray: 2 6;
+  }
+
+  .reticle .thick {
+    stroke: var(--text);
+    stroke-width: 2;
+  }
+
+  .reticle .arc {
+    stroke: var(--pink);
+    stroke-width: 5;
+  }
+
+  .reticle .draw {
+    animation: fade-in 0.6s steps(4) 0.5s both;
+  }
+
+  .reticle .spin {
+    transform-origin: 0 0;
+    animation: spin 9s linear infinite;
+  }
+
+  .ghost {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    right: clamp(8px, 1.5vw, 24px);
+    margin: 0;
+    writing-mode: vertical-rl;
+    font: 600 min(17svh, 12vw) / 0.9 var(--display);
+    text-transform: uppercase;
+    white-space: nowrap;
+    color: transparent;
+    -webkit-text-stroke: 1.5px rgb(var(--art) / 0.16);
+  }
+
+  .hz {
+    position: absolute;
+    right: 0;
+    bottom: 9%;
+    width: 24vw;
+    height: 18px;
+  }
+
+  .corner {
+    position: absolute;
+    top: 22px;
+    margin: 0;
+    font: 600 11px/1.6 var(--mono);
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+  }
+
+  .tl {
+    left: var(--pad);
+  }
+
+  .tr {
+    right: calc(var(--pad) + min(17svh, 12vw));
+    text-align: right;
+  }
+
+  /* ---------- Name ---------- */
+  .name {
+    position: absolute;
+    left: clamp(18px, 6vw, 110px);
+    top: 50%;
+    transform: translateY(-52%);
+    display: grid;
+    justify-items: start;
+  }
+
+  .kicker {
+    margin: 0 0 14px 0.4em;
+    font: 600 clamp(10px, 1.1vw, 13px) / 1 var(--mono);
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+  }
+
+  .kicker .in {
+    padding: 5px 8px;
+    background: var(--bg);
+  }
+
+  /* A drop shadow lifts the name off the bands that cross it. */
+  .line {
+    display: block;
+    font: 600 var(--name) / 0.84 var(--display);
+    text-transform: uppercase;
+    white-space: nowrap;
+    text-shadow: var(--name-shadow);
+  }
+
+  .l2 {
+    margin-left: 0.5em;
+  }
+
+  .meta {
+    margin: 18px 0 0 0.5em;
+  }
+
+  /* A solid pill so the small print stays readable when a band runs behind it. */
+  .meta .in {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 6px 18px 6px 6px;
+    border-radius: 999px;
+    background: var(--bg);
+    box-shadow: inset 0 0 0 1.5px rgb(var(--art) / 0.2);
+  }
+
+  .hexes {
+    width: 72px;
+    height: auto;
+  }
+
+  .hex-fill {
+    fill: var(--accent);
+    stroke: var(--ink);
+    stroke-width: 2;
+  }
+
+  .hex-line {
+    fill: none;
+    stroke: var(--text);
+    stroke-width: 2;
+  }
+
+  .hexes text {
+    font: 700 13px var(--mono);
+    text-anchor: middle;
+    fill: var(--ink);
+  }
+
+  .barcode {
+    width: 52px;
+    height: 24px;
+    fill: var(--text);
+  }
+
+  .meta-text {
+    font: 600 10.5px/1.5 var(--mono);
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+  }
+
+  /* Things that type themselves in on load. */
+  .in {
+    display: inline-block;
+    animation: type-in 0.55s steps(9) both;
+  }
+
+  .line .in {
+    display: block;
+    animation-duration: 0.6s;
+    animation-timing-function: steps(7);
+    animation-delay: 0.15s;
+  }
+
+  .l2 .in {
+    animation-delay: 0.3s;
+  }
+
+  .kicker .in,
+  .meta .in {
+    animation-delay: 0.55s;
+  }
+
+  .corner .in {
+    animation-delay: 0.7s;
+  }
+
+  /* ---------- Scroll cue ---------- */
+  .cue {
+    position: absolute;
+    left: 50%;
+    bottom: 20px;
+    translate: -50% 0;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    height: 32px;
+    margin: 0;
+    padding: 0 14px;
+    border-radius: 999px;
+    background: var(--ink);
+    color: var(--white);
+    font: 600 11px/1 var(--mono);
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+  }
+
+  .cue svg {
+    fill: none;
+    stroke: var(--accent);
+    stroke-width: 2;
+    animation: nudge 1.2s var(--ease-io) infinite;
+  }
+
+  @keyframes band-in {
+    from {
+      clip-path: inset(0 100% 0 0);
+    }
+    to {
+      clip-path: inset(0 0 0 0);
+    }
+  }
+
+  @keyframes type-in {
+    from {
+      clip-path: inset(-30% 100% -30% -6%);
+    }
+    to {
+      clip-path: inset(-30% -6% -30% -6%);
+    }
+  }
+
+  @keyframes fade-in {
+    from {
+      opacity: 0;
+    }
+  }
+
+  @keyframes run {
+    to {
+      transform: translateX(-50%);
+    }
+  }
+
+  @keyframes spin {
+    to {
+      transform: rotate(360deg);
+    }
+  }
+
+  @keyframes nudge {
+    50% {
+      transform: translateY(3px);
+    }
+  }
+
+  @media (max-width: 760px) {
+    .splash {
+      --name: min(30vw, 26svh);
+    }
+
+    .ghost,
+    .tr {
+      display: none;
+    }
+
+    .reticle {
+      right: -14vw;
+      top: 6%;
+      width: 70vw;
+    }
+
+    .name {
+      left: var(--pad);
+    }
+
+    .l2 {
+      margin-left: 0.25em;
+    }
+
+    .meta {
+      margin-left: 0.25em;
+    }
+
+    .meta-text {
+      display: none;
+    }
+
+    .hz {
+      width: 40vw;
+    }
+  }
+
+  /* Without motion the poster is simply the top of the page. */
+  @media (prefers-reduced-motion: reduce) {
+    .splash {
+      position: relative;
+      top: 0;
+      margin-bottom: 0;
+    }
+
+    :global(.after-splash) {
+      margin-top: 0 !important;
+    }
+  }
+</style>
+
+<script>
+  const DURATION = 1000;
+
+  let cleanup: (() => void) | undefined;
+
+  function setup(root: HTMLElement) {
+    const next = root.parentElement?.querySelector<HTMLElement>('.after-splash');
+    if (!next || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+    const anims: Animation[] = [];
+    const vw = innerWidth / 100;
+    // Bands are turned -18°; to slide one along its own length, move it along that angle.
+    const along = (d: number) => {
+      const r = (18 * Math.PI) / 180;
+      return `${(d * Math.cos(r)).toFixed(1)}px ${(-d * Math.sin(r)).toFixed(1)}px`;
+    };
+
+    const add = (selector: string, frames: Keyframe[], timing: KeyframeAnimationOptions = {}) => {
+      root.querySelectorAll<HTMLElement>(selector).forEach((el) => {
+        const a = el.animate(frames, { duration: DURATION, fill: 'both', easing: 'linear', ...timing });
+        a.pause();
+        anims.push(a);
+      });
+    };
+
+    const EASE = 'cubic-bezier(0.55, 0, 0.35, 1)';
+    // The two halves tear apart: top-left up, bottom-right down.
+    add('.half.a', [{ translate: '0 0' }, { translate: '-4vw -104%' }], { easing: EASE });
+    add('.half.b', [{ translate: '0 0' }, { translate: '4vw 104%' }], { easing: EASE });
+    // Inside them, the pieces drift so the whole poster shifts as it opens.
+    add('[data-layer="l1"]', [{ translate: '0 0' }, { translate: '-26vw 0' }], { duration: 900, easing: 'ease-in' });
+    add('[data-layer="l2"]', [{ translate: '0 0' }, { translate: '26vw 0' }], { duration: 900, easing: 'ease-in' });
+    add('[data-layer="lime"]', [{ translate: '0 0' }, { translate: along(45 * vw) }]);
+    add('[data-layer="film"]', [{ translate: '0 0' }, { translate: along(-45 * vw) }]);
+    add('[data-layer="reticle"]', [{ rotate: '0deg', scale: '1' }, { rotate: '150deg', scale: '1.6' }]);
+    add('[data-layer="ghost"]', [{ translate: '0 0' }, { translate: '0 -40%' }]);
+    add('[data-layer="edge"]', [{ opacity: 0 }, { opacity: 1 }], { duration: 50 });
+    add('[data-layer="hz"]', [{ translate: '0 0' }, { translate: '20vw 0' }]);
+    add('[data-layer="tl"]', [{ translate: '0 0', opacity: 1 }, { translate: '-40px -30px', opacity: 0 }], { duration: 450 });
+    add('[data-layer="tr"]', [{ translate: '0 0', opacity: 1 }, { translate: '40px -30px', opacity: 0 }], { duration: 450 });
+    add('[data-layer="kicker"], [data-layer="meta"]', [{ opacity: 1 }, { opacity: 0 }], { duration: 300 });
+    add('[data-layer="cue"]', [{ opacity: 1 }, { opacity: 0 }], { duration: 120 });
+
+    let frame = 0;
+    const update = () => {
+      frame = 0;
+      const distance = parseFloat(getComputedStyle(next).marginTop) || 1;
+      const p = Math.min(1, Math.max(0, scrollY / distance));
+      for (const a of anims) a.currentTime = p * DURATION;
+      root.toggleAttribute('data-done', p >= 1);
+    };
+    const schedule = () => {
+      if (!frame) frame = requestAnimationFrame(update);
+    };
+
+    addEventListener('scroll', schedule, { passive: true });
+    addEventListener('resize', schedule);
+    update();
+
+    cleanup = () => {
+      removeEventListener('scroll', schedule);
+      removeEventListener('resize', schedule);
+      cancelAnimationFrame(frame);
+      anims.forEach((a) => a.cancel());
+    };
+  }
+
+  document.addEventListener('astro:page-load', () => {
+    const root = document.querySelector<HTMLElement>('[data-splash]');
+    if (root) setup(root);
+  });
+
+  document.addEventListener('astro:before-swap', () => {
+    cleanup?.();
+    cleanup = undefined;
+  });
+</script>

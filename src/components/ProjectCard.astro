@@ -1,15 +1,23 @@
 ---
 import Cover from './Cover.astro';
 import Icon from './Icon.astro';
+import { coverAccent } from '../lib/cover-color';
 import { projectHref, toQueue, year, type Project } from '../lib/projects';
 
 interface Props {
   project: Project;
   eager?: boolean;
+  /** Crop the cover to this width / height ratio (carousel cards share one height). */
+  ratio?: number;
+  sizes?: string;
+  /** Small catalogue number shown on the cover, e.g. 3 → "P03". */
+  index?: number;
 }
 
-const { project, eager } = Astro.props;
+const { project, eager, ratio, sizes, index } = Astro.props;
 const { title, type, release, colors, cover, tracks, videos } = project.data;
+// Colour pulled from the cover art for the hover block behind it.
+const pop = await coverAccent(project);
 const count = (n: number, word: string) => `${n} ${word}${n === 1 ? '' : 's'}`;
 const meta = [
   type,
@@ -19,16 +27,18 @@ const meta = [
 ].filter(Boolean);
 ---
 
-<article class="card" data-type={type} data-queue={JSON.stringify(toQueue(project))}>
+<article class="card" data-type={type} data-queue={JSON.stringify(toQueue(project))} style={`--pop:${pop}`}>
   <div class="art">
     <Cover
       title={title}
       colors={colors}
       cover={cover}
       eager={eager}
+      ratio={ratio}
       widths={[420, 840]}
-      sizes="(max-width: 520px) calc(100vw - 32px), (max-width: 900px) 46vw, 260px"
+      sizes={sizes ?? '(max-width: 520px) calc(50vw - 24px), (max-width: 900px) 46vw, 260px'}
     />
+    {index !== undefined && <span class="num tag tag-ink" aria-hidden="true">P{String(index).padStart(2, '0')}</span>}
     {
       tracks.length > 0 && (
         <button class="play" data-play="0" data-project-id={project.id} aria-label={`Play ${title}`}>
@@ -40,7 +50,7 @@ const meta = [
   </div>
   <div class="info">
     <h3><a href={projectHref(project)} class="stretch">{title}</a></h3>
-    <p class="muted">{meta.join(' · ')}</p>
+    <p class="meta">{meta.join(' · ')}</p>
   </div>
 </article>
 
@@ -52,30 +62,62 @@ const meta = [
 
   .art {
     position: relative;
+    border-radius: var(--radius);
+    transition:
+      transform 0.35s var(--ease-out),
+      box-shadow 0.35s var(--ease-out);
   }
 
   .art :global(.cover) {
-    transition: transform 0.4s var(--ease), filter 0.4s var(--ease);
+    transition: filter 0.4s var(--ease);
+  }
+
+  /* Hover: thick outline and a block in a colour from the cover, like a sticker lifting off. */
+  .card:hover .art {
+    transform: translate(-4px, -4px);
+    box-shadow:
+      0 0 0 3px var(--ink),
+      8px 8px 0 3px var(--pop, var(--accent)),
+      8px 8px 0 6px var(--ink);
   }
 
   .card:hover .art :global(.cover) {
-    transform: translateY(-3px);
-    filter: brightness(1.08);
+    filter: saturate(1.15) contrast(1.05);
+  }
+
+  .num {
+    position: absolute;
+    top: 10px;
+    left: 10px;
+    z-index: 2;
+    pointer-events: none;
   }
 
   .info {
-    padding-top: 12px;
+    padding-top: 14px;
   }
 
   h3 {
-    font-weight: 500;
-    font-size: 15px;
-    letter-spacing: -0.01em;
+    font: 600 14px/1.25 var(--font);
+    letter-spacing: 0.03em;
+    text-transform: uppercase;
   }
 
-  .info p {
-    font-size: 13px;
-    margin-top: 2px;
+  h3 a {
+    background: linear-gradient(var(--accent), var(--accent)) 0 85% / 0% 40% no-repeat;
+    transition: background-size 0.35s var(--ease-io);
+  }
+
+  .card:hover h3 a {
+    background-size: 100% 40%;
+  }
+
+  .meta {
+    margin-top: 5px;
+    font: 500 11px/1.4 var(--mono);
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--muted);
   }
 
   /* Whole card is clickable via the title link… */
@@ -94,17 +136,21 @@ const meta = [
     z-index: 2;
     display: grid;
     place-items: center;
-    width: 44px;
-    height: 44px;
+    width: 46px;
+    height: 46px;
     padding: 0;
     border: 0;
     border-radius: 50%;
     background: var(--accent);
     color: var(--accent-ink);
-    box-shadow: 0 8px 24px rgb(0 0 0 / 0.35);
+    box-shadow:
+      0 0 0 3px var(--ink),
+      0 10px 24px rgb(0 0 0 / 0.3);
     opacity: 0;
-    transform: translateY(6px);
-    transition: opacity 0.2s, transform 0.25s var(--ease);
+    transform: translateY(8px) scale(0.85);
+    transition:
+      opacity 0.2s,
+      transform 0.3s var(--ease-out);
   }
 
   .card:hover .play,
@@ -112,6 +158,10 @@ const meta = [
   .play.is-current {
     opacity: 1;
     transform: none;
+  }
+
+  .card:hover .play:hover {
+    transform: scale(1.08) rotate(-6deg);
   }
 
   .play :global(.i-pause),
@@ -127,8 +177,8 @@ const meta = [
     .play {
       opacity: 1;
       transform: none;
-      width: 38px;
-      height: 38px;
+      width: 40px;
+      height: 40px;
     }
   }
 
@@ -137,8 +187,12 @@ const meta = [
     .play {
       right: 8px;
       bottom: 8px;
-      width: 34px;
-      height: 34px;
+      width: 36px;
+      height: 36px;
+    }
+
+    h3 {
+      font-size: 13px;
     }
   }
 </style>

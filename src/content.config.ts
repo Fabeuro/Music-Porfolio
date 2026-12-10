@@ -26,6 +26,11 @@ const projects = defineCollection({
       summary: z.string(),
       /** Optional cover image, relative to the Markdown file (e.g. covers/night-transit.jpg). */
       cover: blank(image().optional()),
+      /**
+       * Optional full-screen picture for the intro that plays when the project page opens
+       * (relative to the Markdown file, e.g. backdrops/night-transit.webp). Falls back to the cover.
+       */
+      backdrop: blank(image().optional()),
       /** Two colors for the generated placeholder cover (used until you add real art). */
       colors: z.preprocess(
         (v) => (Array.isArray(v) && v.filter(Boolean).length >= 2 ? v.filter(Boolean).slice(0, 2) : undefined),

@@ -1,31 +1,40 @@
 ---
 import Base from '../layouts/Base.astro';
-import Collage from '../components/Collage.astro';
+import Carousel from '../components/Carousel.astro';
 import Cover from '../components/Cover.astro';
 import Icon from '../components/Icon.astro';
-import ProjectCard from '../components/ProjectCard.astro';
+import Splash from '../components/Splash.astro';
+import Ticker from '../components/Ticker.astro';
 import { site } from '../config';
 import { getProjects, projectHref, toQueue, year } from '../lib/projects';
 
 const projects = await getProjects();
 // Newest featured project, or simply the newest one. Undefined when there are no projects yet.
 const featured = projects.find((p) => p.data.featured) ?? projects[0];
-const selected = projects.filter((p) => p !== featured).slice(0, 4);
+const selected = projects.filter((p) => p !== featured).slice(0, 12);
+// The headline's last word gets a lime highlight.
+const words = site.tagline.split(' ');
+const lastWord = words.pop();
+const tape = ['Game soundtracks', 'Sound effects', 'Menu themes', 'Chase loops', 'Scoring to picture', 'Unity dev'];
 ---
 
 <Base>
-  <section class:list={['container section hero', { solo: !featured }]}>
+  <Splash />
+
+  <section class:list={['container section hero after-splash', { solo: !featured }]}>
     <div class="intro">
-      {site.availability && <p class="status">{site.availability}</p>}
-      <h1>{site.tagline}</h1>
-      <p class="lede">
+      {site.availability && <p class="status" data-reveal>{site.availability}</p>}
+      <p class="headline" data-reveal="left" style="--d:80ms">
+        {words.join(' ')} <mark>{lastWord}</mark>
+      </p>
+      <p class="lede" data-reveal style="--d:160ms">
         I'm {site.name}, a game composer, sound designer and developer in Los Angeles. I love making music that moves
         with the game: catchy menu themes, tense chase loops, full soundtracks and all the sound effects in between. I
         also score to picture and build my own games in Unity.
       </p>
       {
         featured ? (
-          <div class="actions" data-queue={JSON.stringify(toQueue(featured))}>
+          <div class="actions" data-queue={JSON.stringify(toQueue(featured))} data-reveal style="--d:240ms">
             {featured.data.tracks.length > 0 ? (
               <button class="btn btn-primary" data-play="0" data-project-id={featured.id}>
                 <Icon name="play" /> Play latest
@@ -36,16 +45,16 @@ const selected = projects.filter((p) => p !== featured).slice(0, 4);
               </a>
             )}
             <a class="btn" href="/projects">
-              Browse work
+              Browse work <Icon name="arrow-right" />
             </a>
           </div>
         ) : (
-          <div class="actions">
+          <div class="actions" data-reveal style="--d:240ms">
             <a class="btn btn-primary" href="/about">
               About me
             </a>
             <a class="btn" href="/contact">
-              Get in touch
+              Get in touch <Icon name="arrow-right" />
             </a>
           </div>
         )
@@ -54,55 +63,59 @@ const selected = projects.filter((p) => p !== featured).slice(0, 4);
 
     {
       featured && (
-        <a class="feature" href={projectHref(featured)}>
-          <Cover title={featured.data.title} colors={featured.data.colors} cover={featured.data.cover} width={640} eager />
-          <div class="feature-meta">
-            <span class="eyebrow">Latest release</span>
-            <strong>{featured.data.title}</strong>
-            <span class="muted">
-              {featured.data.type} · {year(featured.data.release)}
-            </span>
-          </div>
-        </a>
+        <div class="feature-wrap">
+          <div class="slab" aria-hidden="true" />
+          <a class="feature ink" href={projectHref(featured)} data-reveal="right" style="--d:120ms">
+            <span class="feature-tab">01 // Latest release</span>
+            <Cover title={featured.data.title} colors={featured.data.colors} cover={featured.data.cover} width={640} eager />
+            <div class="feature-meta">
+              <div>
+                <strong>{featured.data.title}</strong>
+                <span class="mono">
+                  {featured.data.type} · {year(featured.data.release)}
+                </span>
+              </div>
+              <span class="go" aria-hidden="true">
+                <Icon name="arrow-right" size={20} />
+              </span>
+            </div>
+          </a>
+        </div>
       )
     }
   </section>
 
-  {
-    selected.length > 0 && (
-      <section class="container section">
-        <div class="section-head">
-          <h2>Selected work</h2>
-          <a href="/projects" class="link-arrow">
-            All projects <Icon name="arrow-right" />
-          </a>
-        </div>
-        <Collage>
-          {selected.map((p) => (
-            <ProjectCard project={p} />
-          ))}
-        </Collage>
-      </section>
-    )
-  }
+  <div class="tapes" aria-hidden="true">
+    <Ticker items={tape} tone="lime" tilt={-3} />
+    <Ticker items={tape} tone="ink" tilt={2.2} reverse class="tape-2" />
+  </div>
+
+  {selected.length > 0 && <Carousel projects={selected} total={projects.length} num="02" />}
 
   <section class="container section">
-    <div class="cta">
-      <div>
+    <div class="cta ink" data-reveal="pop">
+      <span class="cta-num" aria-hidden="true">03</span>
+      <div class="cta-text">
+        <p class="sh-kicker">Open channel</p>
         <h2>Have a project in mind?</h2>
         <p class="muted">Scores, productions, sound design. Let's talk about what you're making.</p>
       </div>
       <a class="btn btn-primary" href="/contact">Get in touch <Icon name="arrow-right" /></a>
+      <span class="cta-hz" aria-hidden="true"></span>
     </div>
   </section>
 </Base>
 
 <style>
   .hero {
+    position: relative;
+    z-index: 1;
     display: grid;
-    grid-template-columns: minmax(0, 1.25fr) minmax(0, 0.75fr);
+    grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.8fr);
     align-items: center;
     gap: clamp(28px, 6vw, 72px);
+    /* The scroll distance the landing poster takes to tear open. */
+    margin-top: calc(max(460px, 100svh - var(--header-h)) * 0.8);
   }
 
   .hero.solo {
@@ -111,12 +124,23 @@ const selected = projects.filter((p) => p !== featured).slice(0, 4);
 
   .intro {
     display: grid;
-    gap: 20px;
+    gap: 22px;
     justify-items: start;
   }
 
-  h1 {
-    max-width: 16ch;
+  .headline {
+    max-width: 14ch;
+    margin-bottom: 18px;
+    text-wrap: balance;
+    font: 600 clamp(46px, 6.6vw, 86px) / 0.92 var(--display);
+    text-transform: uppercase;
+  }
+
+  .headline mark {
+    padding: 0 0.12em;
+    background: var(--accent);
+    color: var(--ink);
+    box-shadow: 0.08em 0.08em 0 var(--text);
   }
 
   .actions {
@@ -126,47 +150,161 @@ const selected = projects.filter((p) => p !== featured).slice(0, 4);
     margin-top: 4px;
   }
 
+  /* Latest release, on a lime slab that runs off the right edge. */
+  .feature-wrap {
+    position: relative;
+    padding-top: 30px;
+  }
+
+  .slab {
+    position: absolute;
+    top: 12%;
+    bottom: -10%;
+    left: 18%;
+    width: 100vw;
+    background:
+      repeating-linear-gradient(135deg, rgb(14 14 16 / 0.07) 0 2px, transparent 2px 9px),
+      var(--accent);
+    clip-path: polygon(14% 0, 100% 0, 100% 100%, 0 100%);
+  }
+
   .feature {
+    position: relative;
     display: grid;
     gap: 14px;
+    padding: 12px 12px 16px;
+    border-radius: var(--radius-lg);
+    background: var(--ink);
+    transition:
+      transform 0.4s var(--ease-out),
+      box-shadow 0.4s var(--ease-out);
+  }
+
+  .feature:hover {
+    transform: rotate(-1.2deg) translateY(-4px);
+    box-shadow: 10px 10px 0 var(--pink);
+  }
+
+  /* Folder tab on top of the panel, so nothing sits over the cover art. */
+  .feature-tab {
+    position: absolute;
+    bottom: calc(100% - 1px);
+    left: 24px;
+    display: inline-flex;
+    align-items: center;
+    height: 30px;
+    padding: 0 22px 0 14px;
+    border-radius: 10px 0 0 0;
+    background: var(--ink);
+    color: var(--accent);
+    font: 600 10.5px/1 var(--mono);
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    clip-path: polygon(0 0, calc(100% - 14px) 0, 100% 100%, 0 100%);
   }
 
   .feature :global(.cover) {
-    transition: transform 0.5s var(--ease);
-  }
-
-  .feature:hover :global(.cover) {
-    transform: scale(1.015) rotate(-0.6deg);
+    border-radius: calc(var(--radius-lg) - 8px);
   }
 
   .feature-meta {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding-inline: 6px;
+  }
+
+  .feature-meta div {
     display: grid;
-    gap: 2px;
-    font-size: 14px;
+    gap: 4px;
   }
 
   .feature-meta strong {
-    font-size: 17px;
-    font-weight: 600;
-    letter-spacing: -0.01em;
+    font: 600 clamp(24px, 2.6vw, 32px) / 1 var(--display);
+    text-transform: uppercase;
   }
 
+  .feature-meta .mono {
+    font-size: 11px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  .go {
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 46px;
+    height: 46px;
+    border-radius: 50%;
+    background: var(--accent);
+    color: var(--ink);
+    transition: transform 0.3s var(--ease-out);
+  }
+
+  .feature:hover .go {
+    transform: rotate(-35deg);
+  }
+
+  /* Two tapes crossing over each other. */
+  .tapes {
+    position: relative;
+    z-index: 2;
+    padding-block: clamp(24px, 4vw, 44px) clamp(40px, 6vw, 72px);
+  }
+
+  .tapes :global(.tape-2) {
+    margin-top: -14px;
+  }
+
+  /* Closing call to action. */
   .cta {
+    position: relative;
     display: flex;
     flex-wrap: wrap;
-    align-items: center;
+    align-items: flex-end;
     justify-content: space-between;
-    gap: 20px;
-    padding: clamp(22px, 4vw, 36px);
-    border: 1px solid var(--line);
-    border-radius: var(--radius);
-    background:
-      radial-gradient(80% 140% at 100% 0%, rgb(201 242 93 / 0.08), transparent 60%),
-      var(--bg-elev);
+    gap: 24px;
+    padding: clamp(28px, 5vw, 56px) clamp(24px, 5vw, 56px) clamp(28px, 5vw, 48px) clamp(40px, 6vw, 80px);
+    overflow: hidden;
+    border-radius: var(--radius-lg);
+    background: var(--ink) var(--hatch);
   }
 
-  .cta p {
-    margin-top: 6px;
+  .cta-text {
+    position: relative;
+    display: grid;
+    gap: 12px;
+    max-width: 30ch;
+  }
+
+  .cta h2 {
+    font-size: clamp(34px, 5vw, 60px);
+  }
+
+  .cta-num {
+    position: absolute;
+    right: -0.04em;
+    top: -0.16em;
+    font: 600 clamp(140px, 22vw, 280px) / 1 var(--display);
+    color: transparent;
+    -webkit-text-stroke: 1.5px rgb(255 255 255 / 0.14);
+    pointer-events: none;
+  }
+
+  .cta .btn {
+    position: relative;
+  }
+
+  .cta-hz {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    width: clamp(14px, 2vw, 22px);
+    background: repeating-linear-gradient(-45deg, var(--accent) 0 7px, var(--ink) 7px 14px);
   }
 
   @media (max-width: 760px) {
@@ -174,8 +312,8 @@ const selected = projects.filter((p) => p !== featured).slice(0, 4);
       grid-template-columns: 1fr;
     }
 
-    .feature {
-      max-width: 360px;
+    .feature-wrap {
+      max-width: 380px;
     }
   }
 </style>

@@ -44,9 +44,11 @@ const COLUMNS = 6;
     display: none;
   }
 
+  /* Slanted shutters: the strip is wider than the screen so the skew never shows an edge. */
   .pt-cols {
     position: absolute;
-    inset: 0;
+    inset: 0 calc(-0.25 * 100vh);
+    transform: skewX(-14deg);
     display: grid;
     grid-template-columns: repeat(6, 1fr);
   }
@@ -116,8 +118,8 @@ const COLUMNS = 6;
 
   .pt-label {
     align-self: center;
-    font: 700 calc(min(15vw, 168px) * var(--fit, 1)) / 0.9 var(--font);
-    letter-spacing: 0.12em;
+    font: 600 calc(min(19vw, 210px) * var(--fit, 1)) / 0.9 var(--display);
+    letter-spacing: 0.04em;
     text-transform: uppercase;
   }
 
@@ -279,6 +281,7 @@ const COLUMNS = 6;
   document.addEventListener('astro:before-preparation', (event) => {
     if (still.matches) return;
     if (event.to.pathname === event.from.pathname) return; // same page, e.g. a #link
+    if (/^\/projects\/[^/]+\/?$/.test(event.to.pathname)) return; // project pages play their own intro
     const load = event.loader;
     event.loader = async () => {
       await Promise.all([cover(event.to), load()]);

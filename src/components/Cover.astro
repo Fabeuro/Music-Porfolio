@@ -11,13 +11,15 @@ interface Props {
   /** Responsive alternative to `width`: image widths to generate, plus the `sizes` attribute. */
   widths?: number[];
   sizes?: string;
+  /** Force a width / height ratio (the image is cropped to fit), e.g. so carousel cards share one height. */
+  ratio?: number;
   eager?: boolean;
   class?: string;
 }
 
-const { title, colors, cover, width = 480, widths, sizes, eager = false, class: className } = Astro.props;
+const { title, colors, cover, width = 480, widths, sizes, ratio: forced, eager = false, class: className } = Astro.props;
 // Real cover art keeps its own shape (so tiles form a collage); the generated placeholder is square.
-const ratio = cover ? `aspect-ratio:${cover.width} / ${cover.height};` : '';
+const ratio = forced ? `aspect-ratio:${forced};` : cover ? `aspect-ratio:${cover.width} / ${cover.height};` : '';
 const monogram = title.replace(/[^\p{L}\p{N} ]/gu, '').trim().charAt(0).toUpperCase();
 ---
 
@@ -46,7 +48,7 @@ const monogram = title.replace(/[^\p{L}\p{N} ]/gu, '').trim().charAt(0).toUpperC
     background:
       radial-gradient(120% 90% at 15% 10%, var(--c1), transparent 60%),
       radial-gradient(100% 100% at 90% 100%, var(--c2), transparent 65%),
-      #121216;
+      #16161a;
     isolation: isolate;
   }
 
@@ -67,7 +69,7 @@ const monogram = title.replace(/[^\p{L}\p{N} ]/gu, '').trim().charAt(0).toUpperC
     position: absolute;
     inset: 0;
     border-radius: inherit;
-    box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.07);
+    box-shadow: inset 0 0 0 1px rgb(var(--art) / 0.14);
     pointer-events: none;
   }
 

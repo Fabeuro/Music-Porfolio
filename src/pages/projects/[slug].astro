@@ -2,9 +2,11 @@
 import { render } from 'astro:content';
 import Base from '../../layouts/Base.astro';
 import Cover from '../../components/Cover.astro';
+import ProjectIntro from '../../components/ProjectIntro.astro';
 import Icon from '../../components/Icon.astro';
 import TrackList from '../../components/TrackList.astro';
 import Video from '../../components/Video.astro';
+import { coverAccent } from '../../lib/cover-color';
 import { getProjects, projectHref, toQueue, type Project } from '../../lib/projects';
 
 export async function getStaticPaths() {
@@ -13,6 +15,7 @@ export async function getStaticPaths() {
     params: { slug: project.id },
     props: {
       project,
+      index: i + 1,
       // Wraps around so every project has a neighbour on both sides.
       newer: projects[(i - 1 + projects.length) % projects.length],
       older: projects[(i + 1) % projects.length],
@@ -22,25 +25,33 @@ export async function getStaticPaths() {
 
 interface Props {
   project: Project;
+  index: number;
   newer: Project;
   older: Project;
 }
 
-const { project, newer, older } = Astro.props;
+const { project, index, newer, older } = Astro.props;
 const { title, type, release, summary, colors, cover, tags, links, credits, tracks, videos } = project.data;
 const { Content } = await render(project);
 const hasNotes = Boolean(project.body?.trim());
+const pop = await coverAccent(project);
 const releaseDate = release.toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric', timeZone: 'UTC' });
 ---
 
 <Base title={title} description={summary} image={cover?.src}>
+  <ProjectIntro project={project} index={index} />
   <article class="container section">
     <a href="/projects" class="link-arrow back"><Icon name="arrow-left" /> All work</a>
 
     <header class="head">
-      <Cover title={title} colors={colors} cover={cover} width={560} eager class="art" />
-      <div class="info">
-        <p class="eyebrow">{type} · <time datetime={release.toISOString()}>{releaseDate}</time></p>
+      <div class="art-wrap" data-reveal="pop" style={`--pop:${pop}`}>
+        <Cover title={title} colors={colors} cover={cover} width={560} eager class="art" />
+      </div>
+      <div class="info" data-reveal="right" style="--d:100ms">
+        <p class="kind">
+          <span class="tag">{type}</span>
+          <time class="mono" datetime={release.toISOString()}>{releaseDate}</time>
+        </p>
         <h1>{title}</h1>
         <p class="lede">{summary}</p>
         {
@@ -76,7 +87,7 @@ const releaseDate = release.toLocaleDateString('en-US', { year: 'numeric', month
 
     {
       videos.length > 0 && (
-        <section class="block" aria-labelledby="videos-h">
+        <section class="block" aria-labelledby="videos-h" data-reveal>
           <div class="section-head">
             <h2 id="videos-h">{videos.length === 1 ? 'Video' : 'Videos'}</h2>
           </div>
@@ -91,11 +102,11 @@ const releaseDate = release.toLocaleDateString('en-US', { year: 'numeric', month
 
     {
       tracks.length > 0 && (
-        <section class="block" aria-labelledby="tracks-h">
+        <section class="block" aria-labelledby="tracks-h" data-reveal>
           <div class="section-head">
             <h2 id="tracks-h">Tracks</h2>
-            <span class="muted">
-              {tracks.length} {tracks.length === 1 ? 'track' : 'tracks'}
+            <span class="count">
+              {String(tracks.length).padStart(2, '0')} {tracks.length === 1 ? 'track' : 'tracks'}
             </span>
           </div>
           <TrackList project={project} />
@@ -105,7 +116,7 @@ const releaseDate = release.toLocaleDateString('en-US', { year: 'numeric', month
 
     {
       (hasNotes || credits.length > 0) && (
-        <section class="block details">
+        <section class="block details" data-reveal>
           {hasNotes && (
             <div>
               <h2>Notes</h2>
@@ -133,14 +144,18 @@ const releaseDate = release.toLocaleDateString('en-US', { year: 'numeric', month
 
     {
       newer.id !== project.id && (
-        <nav class="pager" aria-label="More projects">
-          <a href={projectHref(newer)}>
-            <span class="eyebrow">Previous</span>
-            <span>{newer.data.title}</span>
+        <nav class="pager" aria-label="More projects" data-reveal>
+          <a href={projectHref(newer)} class="ink">
+            <span class="dir">
+              <Icon name="arrow-left" size={16} /> Previous
+            </span>
+            <span class="t">{newer.data.title}</span>
           </a>
-          <a href={projectHref(older)} class="next">
-            <span class="eyebrow">Next</span>
-            <span>{older.data.title}</span>
+          <a href={projectHref(older)} class="ink next">
+            <span class="dir">
+              Next <Icon name="arrow-right" size={16} />
+            </span>
+            <span class="t">{older.data.title}</span>
           </a>
         </nav>
       )
@@ -150,20 +165,45 @@ const releaseDate = release.toLocaleDateString('en-US', { year: 'numeric', month
 
 <style>
   .back {
-    margin-bottom: 24px;
+    margin-bottom: clamp(24px, 4vw, 40px);
   }
 
   .head {
     display: grid;
-    grid-template-columns: minmax(0, 300px) minmax(0, 1fr);
+    grid-template-columns: minmax(0, 320px) minmax(0, 1fr);
     align-items: end;
-    gap: clamp(20px, 4vw, 44px);
+    gap: clamp(24px, 5vw, 56px);
+  }
+
+  /* Cover like a sticker: slight tilt, outline and a block behind it in a colour from the art. */
+  .art-wrap {
+    rotate: -1.5deg;
+  }
+
+  .art-wrap :global(.art) {
+    box-shadow:
+      0 0 0 3px var(--text),
+      12px 12px 0 3px var(--pop, var(--accent)),
+      12px 12px 0 6px var(--text);
   }
 
   .info {
     display: grid;
-    gap: 14px;
+    gap: 16px;
     justify-items: start;
+  }
+
+  .kind {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .kind time {
+    font-size: 11px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--muted);
   }
 
   .tags {
@@ -178,7 +218,7 @@ const releaseDate = release.toLocaleDateString('en-US', { year: 'numeric', month
   .actions {
     display: flex;
     flex-wrap: wrap;
-    gap: 8px;
+    gap: 10px;
     margin-top: 6px;
   }
 
@@ -195,7 +235,20 @@ const releaseDate = release.toLocaleDateString('en-US', { year: 'numeric', month
   }
 
   .block {
-    margin-top: clamp(36px, 6vw, 56px);
+    margin-top: clamp(44px, 7vw, 72px);
+  }
+
+  .section-head {
+    align-items: baseline;
+    padding-bottom: 14px;
+    border-bottom: 1.5px dashed var(--line-strong);
+  }
+
+  .count {
+    font: 600 11px/1 var(--mono);
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--muted);
   }
 
   .videos {
@@ -210,7 +263,7 @@ const releaseDate = release.toLocaleDateString('en-US', { year: 'numeric', month
   }
 
   .details h2 {
-    margin-bottom: 14px;
+    margin-bottom: 16px;
   }
 
   .credits {
@@ -222,17 +275,21 @@ const releaseDate = release.toLocaleDateString('en-US', { year: 'numeric', month
     display: flex;
     justify-content: space-between;
     gap: 16px;
-    padding: 9px 0;
-    border-bottom: 1px solid var(--line);
+    padding: 11px 0;
+    border-bottom: 1.5px dashed var(--line);
     font-size: 14px;
   }
 
   .credits dt {
+    font: 600 11px/1.6 var(--mono);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
     color: var(--muted);
   }
 
   .credits dd {
     margin: 0;
+    font-weight: 600;
     text-align: right;
   }
 
@@ -240,25 +297,42 @@ const releaseDate = release.toLocaleDateString('en-US', { year: 'numeric', month
     display: grid;
     grid-template-columns: 1fr 1fr;
     gap: 12px;
-    margin-top: clamp(40px, 6vw, 64px);
+    margin-top: clamp(48px, 7vw, 80px);
   }
 
   .pager a {
     display: grid;
-    gap: 4px;
-    padding: 16px 18px;
-    border: 1px solid var(--line);
+    gap: 10px;
+    padding: 20px 22px;
     border-radius: var(--radius);
-    font-weight: 500;
-    transition: background 0.15s, border-color 0.15s;
+    background: var(--ink);
+    transition:
+      transform 0.3s var(--ease-out),
+      box-shadow 0.3s var(--ease-out);
   }
 
   .pager a:hover {
-    background: var(--bg-elev);
-    border-color: var(--line-strong);
+    transform: translateY(-4px);
+    box-shadow: 0 8px 0 var(--accent);
+  }
+
+  .dir {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font: 600 11px/1 var(--mono);
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--accent);
+  }
+
+  .t {
+    font: 600 clamp(22px, 2.6vw, 30px) / 1 var(--display);
+    text-transform: uppercase;
   }
 
   .pager .next {
+    justify-items: end;
     text-align: right;
   }
 
@@ -267,11 +341,17 @@ const releaseDate = release.toLocaleDateString('en-US', { year: 'numeric', month
       grid-template-columns: 1fr;
     }
 
-    .head :global(.art) {
+    .art-wrap {
       max-width: 260px;
     }
 
     .details {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  @media (max-width: 480px) {
+    .pager {
       grid-template-columns: 1fr;
     }
   }

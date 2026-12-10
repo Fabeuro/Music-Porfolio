@@ -1,20 +1,19 @@
 ---
 /**
- * Animated vector art in the empty space on either side of the page (wide screens only).
- * The left rail drifts up and the right rail drifts down; scrolling the page pushes them
- * in opposite directions. Hidden on phones, tablets and narrow windows.
+ * Now and then, one small piece of vector art flickers into the empty space beside
+ * the page, holds for a moment and flickers out again. Most of the time the sides
+ * are empty. Wide screens with a mouse only; never when the visitor prefers less motion.
  * The art itself lives in src/lib/rail-art.ts.
  */
 import { leftRail, rightRail } from '../lib/rail-art';
+
+const pieces = [...leftRail, ...rightRail];
 ---
 
 <div class="rails" aria-hidden="true" transition:persist="side-rails">
-  <div class="rail left">
-    <div class="track"><div class="seq" set:html={leftRail.join('')} /></div>
-  </div>
-  <div class="rail right">
-    <div class="track"><div class="seq" set:html={rightRail.join('')} /></div>
-  </div>
+  <template data-rail-pool>
+    {pieces.map((p) => <div set:html={p} />)}
+  </template>
 </div>
 
 <style is:global>
@@ -29,38 +28,10 @@ import { leftRail, rightRail } from '../lib/rail-art';
     }
   }
 
-  .rail {
+  .rail-flash {
     position: fixed;
-    top: var(--header-h);
-    bottom: 0;
     z-index: 0;
-    width: calc((100% - var(--max)) / 2);
-    display: flex;
-    justify-content: center;
-    overflow: hidden;
     pointer-events: none;
-    -webkit-mask-image: linear-gradient(to bottom, transparent, #000 14%, #000 86%, transparent);
-    mask-image: linear-gradient(to bottom, transparent, #000 14%, #000 86%, transparent);
-  }
-
-  .rail.left {
-    left: 0;
-  }
-
-  .rail.right {
-    right: 0;
-  }
-
-  .rail .track {
-    width: clamp(88px, calc(100% - 44px), 128px);
-    will-change: transform;
-  }
-
-  .rail .seq {
-    display: flex;
-    flex-direction: column;
-    gap: 44px;
-    padding-bottom: 44px;
   }
 
   .rail .piece {
@@ -71,28 +42,34 @@ import { leftRail, rightRail } from '../lib/rail-art';
   }
 
   /* Paint */
+  /* Drawn for the light paper: ink lines, lime fills with an ink edge, pink highlights. */
   .rail .s {
     fill: none;
-    stroke: rgb(255 255 255 / 0.3);
+    stroke: rgb(var(--art) / 0.42);
     stroke-width: 1;
   }
 
   .rail .sa {
     fill: none;
-    stroke: var(--accent);
+    stroke: var(--pink);
     stroke-width: 1.3;
   }
 
   .rail .f {
-    fill: rgb(255 255 255 / 0.45);
+    fill: rgb(var(--art) / 0.72);
   }
 
   .rail .f2 {
-    fill: rgb(255 255 255 / 0.1);
+    fill: rgb(var(--art) / 0.08);
   }
 
   .rail .a {
     fill: var(--accent);
+  }
+
+  .rail .a:not(text) {
+    stroke: #0e0e10;
+    stroke-width: 0.8;
   }
 
   .rail .t,
@@ -103,7 +80,7 @@ import { leftRail, rightRail } from '../lib/rail-art';
   }
 
   .rail .t {
-    fill: rgb(255 255 255 / 0.42);
+    fill: rgb(var(--art) / 0.6);
   }
 
   .rail .k {
@@ -117,7 +94,7 @@ import { leftRail, rightRail } from '../lib/rail-art';
 
   .rail .o {
     fill: none;
-    stroke: rgb(255 255 255 / 0.38);
+    stroke: rgb(var(--art) / 0.45);
     stroke-width: 0.7;
     font-family: var(--font);
     font-weight: 700;
@@ -226,60 +203,68 @@ import { leftRail, rightRail } from '../lib/rail-art';
 </style>
 
 <script>
-  // Drift: the left rail moves up and the right rail moves down, forever. Page scrolling adds to it
-  // (eased, so it glides). Each rail repeats its art three times so the loop never shows a gap.
   const wide = matchMedia('(min-width: 1360px) and (hover: hover) and (pointer: fine)');
   const still = matchMedia('(prefers-reduced-motion: reduce)');
-  const SPEED = [16, 12]; // px per second: left, right
-  const PULL = [0.45, 0.3]; // how strongly page scrolling moves each rail
+  const host = document.querySelector<HTMLElement>('.rails')!;
+  const pool = host.querySelector<HTMLTemplateElement>('template[data-rail-pool]')!;
+  const pieces = [...pool.content.children] as HTMLElement[];
 
-  let tracks: HTMLElement[] = [];
-  let loop: number[] = [];
-  let raf = 0;
-  let eased = scrollY;
-  let start = performance.now();
+  const rand = (a: number, b: number) => a + Math.random() * (b - a);
+  const step = (opacity: number, offset?: number) => ({ opacity, offset, easing: 'steps(1, end)' });
 
-  function setup() {
-    if (tracks.length) return;
-    tracks = [...document.querySelectorAll<HTMLElement>('.rail .track')];
-    for (const track of tracks) {
-      const seq = track.firstElementChild!;
-      track.append(seq.cloneNode(true), seq.cloneNode(true));
-    }
-    const measure = () => {
-      loop = tracks.map((t) => (t.children[1] as HTMLElement).offsetTop - (t.children[0] as HTMLElement).offsetTop);
-    };
-    new ResizeObserver(measure).observe(tracks[0]);
-    measure();
+  let timer = 0;
+  let last = -1;
+  let side = Math.random() < 0.5 ? 0 : 1;
+
+  function later(ms = rand(8000, 15000)) {
+    clearTimeout(timer);
+    timer = window.setTimeout(flash, ms);
   }
 
-  function frame(now: number) {
-    eased += (scrollY - eased) * 0.08;
-    const seconds = (now - start) / 1000;
-    tracks.forEach((track, i) => {
-      const h = loop[i];
-      if (!h) return;
-      const p = (((seconds * SPEED[i] + eased * PULL[i]) % h) + h) % h;
-      const y = i === 0 ? -p : p - h;
-      track.style.transform = `translate3d(0, ${y.toFixed(1)}px, 0)`;
+  async function flash() {
+    if (!wide.matches || still.matches || document.hidden || !pieces.length) return later();
+
+    let i = Math.floor(Math.random() * pieces.length);
+    if (i === last) i = (i + 1) % pieces.length;
+    last = i;
+    side = 1 - side;
+
+    // Centre the piece in the gutter beside the page column.
+    const root = getComputedStyle(document.documentElement);
+    const column = parseFloat(root.getPropertyValue('--max')) || 1080;
+    const header = parseFloat(root.getPropertyValue('--header-h')) || 60;
+    const gutter = (innerWidth - column) / 2;
+    const width = Math.max(80, Math.min(128, gutter - 56));
+    const el = document.createElement('div');
+    el.className = 'rail rail-flash';
+    el.style.width = `${width}px`;
+    el.style.left = `${side === 0 ? (gutter - width) / 2 : innerWidth - gutter + (gutter - width) / 2}px`;
+    el.append(pieces[i].cloneNode(true));
+    el.style.opacity = '0';
+    host.append(el);
+    el.style.top = `${rand(header + 40, Math.max(header + 41, innerHeight - el.offsetHeight - 60))}px`;
+
+    // Flicker in, hold, flicker out.
+    const appear = el.animate([step(0), step(1, 0.2), step(0.15, 0.35), step(1, 0.5), step(0.5, 0.7), step(1)], {
+      duration: 380,
+      fill: 'forwards',
     });
-    raf = requestAnimationFrame(frame);
+    el.animate([{ clipPath: 'inset(0 0 100% 0)' }, { clipPath: 'inset(0 0 0 0)' }], { duration: 320, easing: 'steps(5, end)' });
+    await appear.finished;
+    await new Promise((r) => setTimeout(r, rand(2200, 3200)));
+    const vanish = el.animate(
+      [
+        { ...step(1), translate: '0 0' },
+        { ...step(0.2, 0.3), translate: '4px 0' },
+        { ...step(1, 0.5), translate: '-3px 0' },
+        { ...step(0), translate: '0 0' },
+      ],
+      { duration: 280, fill: 'forwards' },
+    );
+    await vanish.finished;
+    el.remove();
+    later();
   }
 
-  function update() {
-    cancelAnimationFrame(raf);
-    raf = 0;
-    if (!wide.matches || still.matches) {
-      tracks.forEach((t) => (t.style.transform = ''));
-      return;
-    }
-    setup();
-    eased = scrollY;
-    start = performance.now();
-    raf = requestAnimationFrame(frame);
-  }
-
-  wide.addEventListener('change', update);
-  still.addEventListener('change', update);
-  update();
+  later(rand(3000, 5000));
 </script>

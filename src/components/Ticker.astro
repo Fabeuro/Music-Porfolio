@@ -1,0 +1,103 @@
+---
+/** A full-width tape of big slanted words that scrolls forever. Decorative. */
+interface Props {
+  items: string[];
+  tone?: 'ink' | 'lime';
+  reverse?: boolean;
+  /** Tilt in degrees. */
+  tilt?: number;
+  class?: string;
+}
+
+const { items, tone = 'ink', reverse = false, tilt = 0, class: className } = Astro.props;
+const run = [...items, ...items, ...items];
+---
+
+<div class:list={['ticker', tone, { reverse }, className]} style={`--tilt:${tilt}deg`} aria-hidden="true">
+  <div class="move">
+    {
+      [0, 1].map(() => (
+        <span class="set">
+          {run.map((t) => (
+            <span class="item">
+              {t}
+              <i class="mark" />
+            </span>
+          ))}
+        </span>
+      ))
+    }
+  </div>
+</div>
+
+<style>
+  .ticker {
+    position: relative;
+    z-index: 1;
+    width: 112vw;
+    margin-left: calc(50% - 56vw);
+    overflow: hidden;
+    rotate: var(--tilt);
+    padding-block: 12px;
+  }
+
+  .ink {
+    background: var(--ink) var(--hatch);
+    color: var(--white);
+  }
+
+  .lime {
+    background: var(--accent);
+    color: var(--ink);
+    box-shadow:
+      inset 0 3px 0 var(--ink),
+      inset 0 -3px 0 var(--ink);
+  }
+
+  .move {
+    display: flex;
+    width: max-content;
+    animation: tick 64s linear infinite;
+  }
+
+  .reverse .move {
+    animation-direction: reverse;
+  }
+
+  .set {
+    display: flex;
+  }
+
+  .item {
+    display: inline-flex;
+    align-items: center;
+    gap: 26px;
+    padding-right: 26px;
+    font: italic 600 clamp(24px, 3.4vw, 42px) / 1 var(--display);
+    letter-spacing: 0.02em;
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+
+  .mark {
+    width: 0.42em;
+    height: 0.42em;
+    rotate: 45deg;
+    background: var(--accent);
+  }
+
+  .lime .mark {
+    background: var(--pink);
+    box-shadow: 0 0 0 2px var(--ink);
+  }
+
+  .item:nth-child(3n) .mark {
+    background: var(--pink);
+  }
+
+  @keyframes tick {
+    to {
+      transform: translateX(-50%);
+    }
+  }
+</style>

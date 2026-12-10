@@ -140,6 +140,14 @@ collections:
         public_folder: covers
         hint: Any shape. The tile on the Work page keeps the image's shape, so mixed sizes make a collage. At least 1000 px wide; it's converted to WebP and scaled to fit 2048 px. Leave empty to use the colour gradient below.
 
+      - name: backdrop
+        label: Intro background (full screen)
+        widget: image
+        required: false
+        media_folder: backdrops
+        public_folder: backdrops
+        hint: Fills the screen behind the scrolling title when someone opens this project, just before it glitches into the page. A wide picture works best (16:9, about 2000 px wide), like a screenshot or key art. Leave empty to use the cover art.
+
       - name: colors
         label: Placeholder cover colours
         widget: list

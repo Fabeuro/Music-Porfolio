@@ -1,0 +1,433 @@
+---
+/**
+ * Side-scrolling reel of project cards. Every card has the same height and keeps
+ * roughly its cover's shape. Scroll it with a trackpad or touch, drag it with the
+ * mouse, or use the arrow buttons. Ends with a card linking to all projects.
+ */
+import Icon from './Icon.astro';
+import ProjectCard from './ProjectCard.astro';
+import type { Project } from '../lib/projects';
+
+interface Props {
+  projects: Project[];
+  /** Total number of projects, for the last card. */
+  total: number;
+  title?: string;
+  num?: string;
+}
+
+const { projects, total, title = 'Selected work', num = '02' } = Astro.props;
+// Wide logos and tall posters are cropped a little so the row stays tidy.
+const MIN = 0.72;
+const MAX = 1.6;
+const shape = (p: Project) => {
+  const c = p.data.cover;
+  return c ? Math.min(MAX, Math.max(MIN, c.width / c.height)) : 1;
+};
+const pad = (n: number) => String(n).padStart(2, '0');
+---
+
+<section class="carousel" data-carousel aria-roledescription="carousel" aria-label={title}>
+  <div class="container section-head">
+    <div class="sh" data-reveal="left">
+      <p class="sh-kicker">Catalogue</p>
+      <h2 class="sh-title">{title}</h2>
+      <span class="sh-num"><span>{num}</span></span>
+    </div>
+    <div class="controls" data-reveal="right">
+      <span class="count" aria-hidden="true"><b data-carousel-index>01</b> / {pad(projects.length)}</span>
+      <button class="nav" type="button" data-carousel-prev aria-label="Scroll back" disabled>
+        <Icon name="arrow-left" size={18} />
+      </button>
+      <button class="nav" type="button" data-carousel-next aria-label="Scroll forward">
+        <Icon name="arrow-right" size={18} />
+      </button>
+      <a href="/projects" class="link-arrow all-link">All projects <Icon name="arrow-right" /></a>
+    </div>
+  </div>
+
+  <div class="reel ink" data-reveal="wipe">
+    <ul class="track" data-carousel-track>
+      {
+        projects.map((p, i) => {
+          const r = shape(p);
+          return (
+            <li class="slide" style={`--r:${r.toFixed(3)}`}>
+              <ProjectCard project={p} ratio={r} index={i + 1} sizes={`${Math.round(320 * r)}px`} />
+            </li>
+          );
+        })
+      }
+      <li class="slide end" style="--r:0.75">
+        <a href="/projects" class="all">
+          <span class="all-top">// Archive</span>
+          <span class="all-big">
+            All {total}
+            <br />
+            projects
+          </span>
+          <span class="all-arrow"><Icon name="arrow-right" size={22} /></span>
+        </a>
+      </li>
+    </ul>
+    <div class="container">
+      <div class="progress" aria-hidden="true"><span data-carousel-bar></span></div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .carousel {
+    --h: clamp(220px, 28vw, 320px);
+    position: relative;
+    z-index: 1;
+  }
+
+  .controls {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .count {
+    margin-right: 8px;
+    font: 600 12px/1 var(--mono);
+    letter-spacing: 0.1em;
+    color: var(--muted);
+  }
+
+  .count b {
+    padding: 3px 6px;
+    background: var(--ink);
+    color: var(--accent);
+    font-weight: 700;
+  }
+
+  .nav {
+    display: grid;
+    place-items: center;
+    width: 46px;
+    height: 46px;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: var(--ink);
+    color: var(--white);
+    box-shadow:
+      inset 0 0 0 3px var(--ink),
+      inset 0 0 0 4.5px var(--white);
+    transition:
+      background 0.2s,
+      color 0.2s,
+      box-shadow 0.2s,
+      transform 0.15s,
+      opacity 0.2s;
+  }
+
+  .nav:hover:not(:disabled) {
+    background: var(--accent);
+    color: var(--ink);
+    box-shadow:
+      inset 0 0 0 3px var(--accent),
+      inset 0 0 0 4.5px var(--ink);
+  }
+
+  .nav:active:not(:disabled) {
+    transform: scale(0.92);
+  }
+
+  .nav:disabled {
+    opacity: 0.25;
+    cursor: default;
+  }
+
+  .all-link {
+    margin-left: 8px;
+  }
+
+  [data-static] .count,
+  [data-static] .nav,
+  [data-static] .progress {
+    display: none;
+  }
+
+  /* The reel: a full-width strip of film with holes along both edges. */
+  .reel {
+    position: relative;
+    padding-block: 40px 30px;
+    background: var(--ink);
+  }
+
+  .reel::before,
+  .reel::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    height: 14px;
+    background: var(--holes) 0 0 / 26px 14px repeat-x;
+  }
+
+  .reel::before {
+    top: 10px;
+  }
+
+  .reel::after {
+    bottom: 10px;
+  }
+
+  .track {
+    --inset: max(var(--pad), calc((100% - var(--max)) / 2));
+    position: relative;
+    display: flex;
+    gap: clamp(14px, 2vw, 22px);
+    margin: 0;
+    padding: 10px var(--inset) 6px;
+    list-style: none;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x mandatory;
+    scroll-padding-inline: var(--inset);
+    scrollbar-width: none;
+  }
+
+  .track::-webkit-scrollbar {
+    display: none;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .track {
+      cursor: grab;
+    }
+  }
+
+  .track.is-dragging {
+    cursor: grabbing;
+    scroll-snap-type: none;
+  }
+
+  .track.is-dragging > * {
+    pointer-events: none;
+  }
+
+  .slide {
+    flex: none;
+    width: calc(var(--h) * var(--r));
+    scroll-snap-align: start;
+  }
+
+  .slide :global(img) {
+    -webkit-user-drag: none;
+    user-select: none;
+  }
+
+  /* On the black reel the card titles turn dark when their lime highlight sweeps in. */
+  .slide :global(.card:hover h3 a) {
+    color: var(--ink);
+  }
+
+  .all {
+    display: grid;
+    grid-template-rows: auto 1fr auto;
+    height: var(--h);
+    padding: 20px;
+    border-radius: var(--radius);
+    background:
+      radial-gradient(circle, rgb(255 255 255 / 0.14) 1.4px, transparent 1.8px) 0 0 / 14px 14px,
+      var(--bg-elev);
+    box-shadow: inset 0 0 0 2px var(--accent);
+    transition:
+      background 0.25s,
+      color 0.25s;
+  }
+
+  .all-top {
+    font: 600 11px/1 var(--mono);
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--accent);
+  }
+
+  .all-big {
+    align-self: end;
+    font: 600 clamp(30px, 3.4vw, 44px) / 0.92 var(--display);
+    text-transform: uppercase;
+  }
+
+  .all-arrow {
+    display: grid;
+    place-items: center;
+    width: 46px;
+    height: 46px;
+    margin-top: 14px;
+    border-radius: 50%;
+    background: var(--accent);
+    color: var(--ink);
+    transition: transform 0.3s var(--ease-out);
+  }
+
+  .all:hover {
+    background: var(--accent);
+    color: var(--ink);
+  }
+
+  .all:hover .all-top {
+    color: var(--ink);
+  }
+
+  .all:hover .all-arrow {
+    background: var(--ink);
+    color: var(--accent);
+    transform: translateX(6px) rotate(-12deg);
+  }
+
+  .progress {
+    position: relative;
+    height: 4px;
+    margin-top: 22px;
+    background: rgb(255 255 255 / 0.12);
+    overflow: hidden;
+  }
+
+  .progress span {
+    position: absolute;
+    inset: 0 auto 0 0;
+    width: 30%;
+    background: var(--accent);
+    transition: transform 0.12s linear;
+  }
+
+  @media (max-width: 640px) {
+    .all-link {
+      display: none;
+    }
+
+    .nav {
+      width: 42px;
+      height: 42px;
+    }
+  }
+</style>
+
+<script>
+  let cleanups: (() => void)[] = [];
+
+  function setup(root: HTMLElement) {
+    const track = root.querySelector<HTMLElement>('[data-carousel-track]')!;
+    const prev = root.querySelector<HTMLButtonElement>('[data-carousel-prev]')!;
+    const next = root.querySelector<HTMLButtonElement>('[data-carousel-next]')!;
+    const index = root.querySelector<HTMLElement>('[data-carousel-index]')!;
+    const bar = root.querySelector<HTMLElement>('[data-carousel-bar]')!;
+    const slides = [...track.children] as HTMLElement[];
+    const cards = slides.filter((s) => !s.classList.contains('end'));
+    const smooth = () => (matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth');
+    const inset = () => parseFloat(getComputedStyle(track).scrollPaddingLeft) || 0;
+
+    let frame = 0;
+    const update = () => {
+      frame = 0;
+      const x = track.scrollLeft;
+      const view = track.clientWidth;
+      const max = track.scrollWidth - view;
+      root.toggleAttribute('data-static', max <= 1);
+      prev.disabled = x <= 1;
+      next.disabled = x >= max - 1;
+      // Counter shows the last card that is fully on screen.
+      const right = x + view - inset() + 2;
+      let seen = 0;
+      cards.forEach((c, i) => {
+        if (c.offsetLeft + c.offsetWidth <= right) seen = i + 1;
+      });
+      index.textContent = String(Math.max(1, seen)).padStart(2, '0');
+      const size = view / track.scrollWidth;
+      bar.style.width = `${size * 100}%`;
+      bar.style.transform = `translateX(${(x / track.scrollWidth / size) * 100}%)`;
+    };
+    const schedule = () => {
+      if (!frame) frame = requestAnimationFrame(update);
+    };
+
+    const page = (dir: number) => track.scrollBy({ left: dir * (track.clientWidth - inset() * 2) * 0.85, behavior: smooth() });
+    prev.addEventListener('click', () => page(-1));
+    next.addEventListener('click', () => page(1));
+
+    // Drag with the mouse. Touch and trackpads scroll natively.
+    let down = false;
+    let dragging = false;
+    let justDragged = false;
+    let startX = 0;
+    let startScroll = 0;
+
+    const onDown = (e: PointerEvent) => {
+      if (e.pointerType !== 'mouse' || e.button !== 0) return;
+      if ((e.target as Element).closest('button')) return;
+      down = true;
+      dragging = false;
+      startX = e.clientX;
+      startScroll = track.scrollLeft;
+    };
+    const onMove = (e: PointerEvent) => {
+      if (!down) return;
+      const dx = e.clientX - startX;
+      if (!dragging) {
+        if (Math.abs(dx) < 6) return;
+        dragging = true;
+        track.classList.add('is-dragging');
+      }
+      track.scrollLeft = startScroll - dx;
+    };
+    const onUp = () => {
+      if (!down) return;
+      down = false;
+      if (!dragging) return;
+      justDragged = true;
+      setTimeout(() => (justDragged = false), 0);
+      // Settle on the nearest card, then hand control back to snapping.
+      const x = track.scrollLeft;
+      const target = slides
+        .map((s) => s.offsetLeft - inset())
+        .reduce((best, pos) => (Math.abs(pos - x) < Math.abs(best - x) ? pos : best), 0);
+      track.scrollTo({ left: target, behavior: smooth() });
+      let released = false;
+      const release = () => {
+        if (released) return;
+        released = true;
+        track.classList.remove('is-dragging');
+      };
+      track.addEventListener('scrollend', release, { once: true });
+      setTimeout(release, 700);
+    };
+    const onClick = (e: MouseEvent) => {
+      if (!justDragged) return;
+      e.preventDefault();
+      e.stopPropagation();
+    };
+    const noDrag = (e: DragEvent) => e.preventDefault();
+
+    track.addEventListener('scroll', schedule, { passive: true });
+    track.addEventListener('pointerdown', onDown);
+    track.addEventListener('click', onClick, true);
+    track.addEventListener('dragstart', noDrag);
+    addEventListener('pointermove', onMove);
+    addEventListener('pointerup', onUp);
+    const resize = new ResizeObserver(schedule);
+    resize.observe(track);
+    update();
+
+    cleanups.push(() => {
+      removeEventListener('pointermove', onMove);
+      removeEventListener('pointerup', onUp);
+      resize.disconnect();
+      cancelAnimationFrame(frame);
+    });
+  }
+
+  document.addEventListener('astro:page-load', () => {
+    document.querySelectorAll<HTMLElement>('[data-carousel]').forEach(setup);
+  });
+
+  document.addEventListener('astro:before-swap', () => {
+    cleanups.forEach((fn) => fn());
+    cleanups = [];
+  });
+</script>

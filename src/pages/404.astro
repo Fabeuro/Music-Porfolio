@@ -5,7 +5,7 @@ import Icon from '../components/Icon.astro';
 
 <Base title="Not found">
   <section class="container section wrap">
-    <p class="code mono">404</p>
+    <p class="code mono">Error // 404</p>
     <h1>This track doesn't exist.</h1>
     <p class="lede">The page you're looking for was moved, renamed or never released.</p>
     <div class="actions">
@@ -24,7 +24,11 @@ import Icon from '../components/Icon.astro';
   }
 
   .code {
-    color: var(--accent);
+    padding: 4px 8px;
+    background: var(--accent);
+    color: #0e0e10;
+    font-weight: 700;
+    letter-spacing: 0.14em;
   }
 
   .actions {

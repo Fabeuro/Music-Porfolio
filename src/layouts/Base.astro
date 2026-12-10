@@ -30,7 +30,7 @@ const ogImage = image && Astro.site ? new URL(image, Astro.site).href : image;
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{fullTitle}</title>
     <meta name="description" content={description} />
-    <meta name="theme-color" content="#0b0b0d" />
+    <meta name="theme-color" content="#0e0e10" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     {canonical && <link rel="canonical" href={canonical} />}
 
@@ -42,7 +42,35 @@ const ogImage = image && Astro.site ? new URL(image, Astro.site).href : image;
     <meta name="twitter:card" content={ogImage ? 'summary_large_image' : 'summary'} />
 
     <Font cssVariable="--font-inter" preload />
+    <Font cssVariable="--font-display" preload />
+    <Font cssVariable="--font-mono" />
     <ClientRouter />
+    <script is:inline>
+      // Turn on scroll reveals before the first paint (and again after each page swap,
+      // which resets <html>'s classes). Skipped when the visitor prefers less motion.
+      (function () {
+        var on = function () {
+          if (!matchMedia('(prefers-reduced-motion: reduce)').matches) document.documentElement.classList.add('reveal');
+        };
+        on();
+        document.addEventListener('astro:after-swap', on);
+      })();
+      // Light or dark, as last chosen with the switch in the header (light by default).
+      // Set on the incoming page before each swap so it never flashes the wrong colours.
+      (function () {
+        var theme = function () {
+          try {
+            return localStorage.getItem('theme') === 'dark' ? 'dark' : 'light';
+          } catch (e) {
+            return 'light';
+          }
+        };
+        document.documentElement.dataset.theme = theme();
+        document.addEventListener('astro:before-swap', function (e) {
+          e.newDocument.documentElement.dataset.theme = theme();
+        });
+      })();
+    </script>
   </head>
   <body>
     <a href="#main" class="skip">Skip to content</a>
@@ -56,6 +84,39 @@ const ogImage = image && Astro.site ? new URL(image, Astro.site).href : image;
     <PageTransition />
   </body>
 </html>
+
+<script>
+  // Anything with data-reveal slides in the first time it comes on screen.
+  let observer: IntersectionObserver | undefined;
+  let swapped = false;
+  document.addEventListener('astro:after-swap', () => (swapped = true));
+
+  document.addEventListener('astro:page-load', () => {
+    observer?.disconnect();
+    const items = document.querySelectorAll<HTMLElement>('[data-reveal]:not(.is-in)');
+    if (!document.documentElement.classList.contains('reveal')) {
+      items.forEach((el) => el.classList.add('is-in'));
+      return;
+    }
+    const io = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (!entry.isIntersecting) continue;
+          entry.target.classList.add('is-in');
+          io.unobserve(entry.target);
+        }
+      },
+      { rootMargin: '0px 0px -10% 0px' },
+    );
+    observer = io;
+    const start = () => items.forEach((el) => io.observe(el));
+    // Project pages: wait for their intro to pan away. Elsewhere, after a page change,
+    // wait for the transition shutters to lift so the reveals are seen.
+    const intro = document.querySelector<HTMLElement>('[data-project-intro]');
+    if (intro && getComputedStyle(intro).display !== 'none') intro.addEventListener('intro-done', start, { once: true });
+    else setTimeout(start, swapped ? 320 : 40);
+  });
+</script>
 
 <style>
   .skip {

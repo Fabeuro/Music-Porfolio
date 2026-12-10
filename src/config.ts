@@ -5,7 +5,7 @@
 export const site = {
   name: 'Mathéo Mourot',
   role: 'Game Composer & Sound Designer',
-  tagline: 'Music for films, games and late-night headphones.',
+  tagline: 'Helping bring your world to life',
   description:
     'Portfolio of Mathéo Mourot, game composer, sound designer and game developer based in Los Angeles.',
   location: 'Los Angeles, CA',

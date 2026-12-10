@@ -1,54 +1,155 @@
 ---
+import Icon from './Icon.astro';
 import { site } from '../config';
 ---
 
-<footer class="footer">
-  <div class="container inner">
-    <p class="muted">© {new Date().getFullYear()} {site.name}</p>
-    <ul>
-      {
-        site.socials.map((s) => (
-          <li>
-            <a href={s.url} target="_blank" rel="noopener noreferrer">
-              {s.label}
-            </a>
-          </li>
-        ))
-      }
-    </ul>
+<footer class="footer ink">
+  <div class="container">
+    <div class="top">
+      <div class="reach">
+        <p class="sh-kicker">Contact</p>
+        <a class="mail" href={`mailto:${site.email}`}>{site.email}</a>
+      </div>
+      <ul class="socials">
+        {
+          site.socials.map((s) => (
+            <li>
+              <a href={s.url} target="_blank" rel="noopener noreferrer">
+                {s.label} <Icon name="external" size={13} />
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+
+    <p class="giant" aria-hidden="true" data-reveal="wipe">{site.name}</p>
+
+    <div class="bottom">
+      <span>© {new Date().getFullYear()} {site.name}</span>
+      <span class="coords">{site.location} // 34.05N 118.24W</span>
+      <span class="hz hazard" aria-hidden="true"></span>
+    </div>
   </div>
 </footer>
 
 <style>
   .footer {
-    border-top: 1px solid var(--line);
-    font-size: 13px;
+    position: relative;
+    margin-top: clamp(24px, 4vw, 40px);
+    padding-top: 30px;
+    background: var(--ink);
+    overflow: hidden;
   }
 
-  .inner {
+  /* A row of film holes along the top edge. */
+  .footer::before {
+    content: '';
+    position: absolute;
+    top: 6px;
+    left: 0;
+    right: 0;
+    height: 14px;
+    background: var(--holes) 0 0 / 26px 14px repeat-x;
+    opacity: 0.9;
+  }
+
+  .top {
     display: flex;
     flex-wrap: wrap;
-    align-items: center;
+    align-items: flex-end;
     justify-content: space-between;
-    gap: 12px 24px;
-    padding-block: 22px;
+    gap: 20px 32px;
+    padding-top: clamp(28px, 5vw, 48px);
   }
 
-  ul {
+  .reach {
+    display: grid;
+    justify-items: start;
+  }
+
+  .mail {
+    font: 600 clamp(24px, 3.4vw, 36px) / 1.1 var(--display);
+    letter-spacing: 0.01em;
+    background: linear-gradient(var(--accent), var(--accent)) 0 100% / 0% 3px no-repeat;
+    transition:
+      background-size 0.35s var(--ease-io),
+      color 0.2s;
+    padding-bottom: 4px;
+    overflow-wrap: anywhere;
+  }
+
+  .mail:hover {
+    background-size: 100% 3px;
+    color: var(--accent);
+  }
+
+  .socials {
     display: flex;
     flex-wrap: wrap;
-    gap: 4px 18px;
+    gap: 8px;
     margin: 0;
     padding: 0;
     list-style: none;
   }
 
-  a {
-    color: var(--muted);
-    transition: color 0.15s;
+  .socials a {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    height: 36px;
+    padding: 0 14px;
+    border-radius: 999px;
+    box-shadow: inset 0 0 0 1.5px var(--line-strong);
+    font: 600 11.5px/1 var(--font);
+    letter-spacing: 0.07em;
+    text-transform: uppercase;
+    transition:
+      background 0.2s,
+      color 0.2s,
+      box-shadow 0.2s;
   }
 
-  a:hover {
-    color: var(--text);
+  .socials a:hover {
+    background: var(--accent);
+    color: var(--ink);
+    box-shadow: none;
+  }
+
+  /* The name, huge and outlined, running off the edges. */
+  .giant {
+    margin: clamp(20px, 4vw, 40px) 0 0;
+    font: 600 clamp(56px, 14.6vw, 178px) / 0.82 var(--display);
+    text-transform: uppercase;
+    white-space: nowrap;
+    color: transparent;
+    -webkit-text-stroke: 1.5px rgb(255 255 255 / 0.3);
+    user-select: none;
+  }
+
+  .bottom {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 24px;
+    padding-block: 18px 22px;
+    border-top: 1px solid var(--line);
+    font: 500 11px/1.4 var(--mono);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  .hz {
+    width: 64px;
+    height: 10px;
+    margin-left: auto;
+    background: repeating-linear-gradient(-45deg, var(--accent) 0 5px, transparent 5px 10px);
+  }
+
+  @media (max-width: 560px) {
+    .coords {
+      display: none;
+    }
   }
 </style>
