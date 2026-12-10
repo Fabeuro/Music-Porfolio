@@ -20,7 +20,8 @@ tracks:
     duration: ''
     note: One of the tracks that plays on the boombox you can purchase in game.
 videos: []
-cover: covers/image_2026-12-09_231813389.png
+cover: covers/image_2026-12-10_124945786.webp
+backdrop: backdrops/image_2026-12-10_124954648.webp
 colors:
   - '#eee0b9'
   - '#912c3a'
