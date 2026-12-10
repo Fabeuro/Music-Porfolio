@@ -50,6 +50,10 @@ tracks:
     src: /audio/vendor-score.mp3
     duration: ''
     note: A vendor theme for a peculiar vendor who lives in a jellyfish.
+  - title: Morning Comes
+    src: /audio/slatevator.mp3
+    duration: ''
+    note: One of the many tracks that can show up on the radio around the maps.
 videos:
   - title: Reveal Trailer
     file: ''
