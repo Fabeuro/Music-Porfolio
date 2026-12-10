@@ -13,12 +13,19 @@ tracks:
   - title: Battle Theme
     src: /audio/battle-theme.mp3
     duration: ''
-    note: ''
-videos: []
+    note: Song for selecting your characters and choosing your loadouts also for pre-round battle.
+  - title: Main Menu
+    src: /audio/main-menu.mp3
+    duration: ''
+    note: Setting the vibe for a lonely vista on top of a mountain with colossal swords sticking out of a mountain range.
+videos:
+  - title: Scoring a trailer for the game.
+    file: ''
+    url: https://youtu.be/gFWpbuZchxY
 cover: covers/image_2026-12-10_014126396.png
 colors:
-  - '#3a3a44'
-  - '#16161a'
+  - '#a39e99'
+  - '#8f1117'
 featured: false
 links: []
 credits: []
