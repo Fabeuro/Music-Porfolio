@@ -62,7 +62,9 @@ colors:
   - '#b34630'
   - '#edd6cd'
 featured: true
-links: []
+links:
+  - label: Steam Page
+    url: https://store.steampowered.com/app/2911270/SNAP_JAW/
 credits: []
 ---
 
