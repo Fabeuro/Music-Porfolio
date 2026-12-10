@@ -34,6 +34,10 @@ Every save is committed to the GitHub repo, and Vercel automatically redeploys t
 2. Pick this project folder. Edits are written straight to the files and show up on the dev site instantly.
 3. Commit and push when you're happy.
 
+While you edit, the preview pane shows the project's tile on the Work page and the top of its project page as they will look on the site (`public/admin/preview.js` and `preview.css`).
+
+Cover art can be any shape: tiles keep the image's shape, so mixed sizes form a collage on the Work page.
+
 The editor's fields are defined in `public/admin/config.yml`. If you add a field there, add it to `src/content.config.ts` too.
 
 **Audio tips:** upload MP3s (192–320 kbps, under ~20 MB each). WAVs are too big to upload or stream well. Audio already on the site can be picked from the media library in a track's **Audio file** field. Uploaded audio goes to `public/audio/` and covers go to `src/content/projects/covers/` (they're automatically resized).

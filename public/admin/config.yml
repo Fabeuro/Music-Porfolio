@@ -122,7 +122,7 @@ collections:
         required: false
         media_folder: covers
         public_folder: covers
-        hint: Square image, at least 1000×1000 px. Leave empty to use the colour gradient below.
+        hint: Any shape. The tile on the Work page keeps the image's shape, so mixed sizes make a collage. At least 1000 px wide. Leave empty to use the colour gradient below.
 
       - name: colors
         label: Placeholder cover colours

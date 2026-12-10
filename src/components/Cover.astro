@@ -8,18 +8,27 @@ interface Props {
   cover?: ImageMetadata;
   /** Rendered width hint for the optimized image. */
   width?: number;
+  /** Responsive alternative to `width`: image widths to generate, plus the `sizes` attribute. */
+  widths?: number[];
+  sizes?: string;
   eager?: boolean;
   class?: string;
 }
 
-const { title, colors, cover, width = 480, eager = false, class: className } = Astro.props;
+const { title, colors, cover, width = 480, widths, sizes, eager = false, class: className } = Astro.props;
+// Real cover art keeps its own shape (so tiles form a collage); the generated placeholder is square.
+const ratio = cover ? `aspect-ratio:${cover.width} / ${cover.height};` : '';
 const monogram = title.replace(/[^\p{L}\p{N} ]/gu, '').trim().charAt(0).toUpperCase();
 ---
 
-<div class:list={['cover', className]} style={`--c1:${colors[0]};--c2:${colors[1]}`}>
+<div class:list={['cover', className]} style={`--c1:${colors[0]};--c2:${colors[1]};${ratio}`}>
   {
     cover ? (
-      <Image src={cover} alt={`${title} cover art`} width={width} loading={eager ? 'eager' : 'lazy'} />
+      widths ? (
+        <Image src={cover} alt={`${title} cover art`} widths={widths} sizes={sizes} loading={eager ? 'eager' : 'lazy'} />
+      ) : (
+        <Image src={cover} alt={`${title} cover art`} width={width} loading={eager ? 'eager' : 'lazy'} />
+      )
     ) : (
       <span class="mark" aria-hidden="true">
         {monogram}
@@ -78,6 +87,7 @@ const monogram = title.replace(/[^\p{L}\p{N} ]/gu, '').trim().charAt(0).toUpperC
   }
 
   img {
+    display: block;
     width: 100%;
     height: 100%;
     object-fit: cover;

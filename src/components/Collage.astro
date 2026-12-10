@@ -1,0 +1,124 @@
+---
+/**
+ * Masonry collage: equal-width columns, each tile as tall as its content needs.
+ * Tiles stay in source order (newest first) and are placed left to right into
+ * the shortest column. Before the script runs (or without JS) it falls back to
+ * CSS columns. Hiding a tile (the `hidden` attribute) re-flows the rest.
+ */
+interface Props {
+  class?: string;
+}
+---
+
+<div class:list={['collage', Astro.props.class]} data-collage>
+  <slot />
+</div>
+
+<style>
+  .collage {
+    --gap: clamp(14px, 2vw, 22px);
+    position: relative;
+    columns: 230px 4;
+    column-gap: var(--gap);
+  }
+
+  @media (max-width: 520px) {
+    .collage {
+      columns: 2;
+    }
+  }
+
+  .collage > :global(*) {
+    break-inside: avoid;
+    margin-bottom: var(--gap);
+  }
+
+  .collage > :global([hidden]) {
+    display: none;
+  }
+
+  .collage[data-ready] {
+    columns: auto;
+  }
+
+  .collage[data-ready] > :global(*) {
+    position: absolute;
+    top: 0;
+    left: 0;
+    margin: 0;
+  }
+
+  .collage[data-animate] > :global(*) {
+    transition: transform 0.45s var(--ease);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .collage[data-animate] > :global(*) {
+      transition: none;
+    }
+  }
+</style>
+
+<script>
+  const MIN_COLUMN = 230;
+  const MAX_COLUMNS = 4;
+  /** Phones still get two columns, so it reads as a collage rather than a list. */
+  const MIN_COLUMNS = 2;
+  const ONE_COLUMN_BELOW = 300;
+
+  function layout(grid: HTMLElement) {
+    const width = grid.clientWidth;
+    if (!width) return;
+    const gap = parseFloat(getComputedStyle(grid).columnGap) || 20;
+    const fit = Math.floor((width + gap) / (MIN_COLUMN + gap));
+    const cols = width < ONE_COLUMN_BELOW ? 1 : Math.max(MIN_COLUMNS, Math.min(MAX_COLUMNS, fit));
+    const colWidth = (width - gap * (cols - 1)) / cols;
+    const tiles = [...grid.children].filter((el): el is HTMLElement => el instanceof HTMLElement && !el.hidden);
+
+    grid.dataset.ready = '';
+    // Set every width first, then read every height, so the browser lays out once.
+    for (const tile of tiles) tile.style.width = `${colWidth}px`;
+    const heights = tiles.map((tile) => tile.offsetHeight);
+
+    const bottoms = new Array<number>(cols).fill(0);
+    tiles.forEach((tile, i) => {
+      const col = bottoms.indexOf(Math.min(...bottoms));
+      tile.style.transform = `translate(${col * (colWidth + gap)}px, ${bottoms[col]}px)`;
+      bottoms[col] += heights[i] + gap;
+    });
+    grid.style.height = `${Math.max(0, Math.max(...bottoms) - gap)}px`;
+  }
+
+  let cleanups: (() => void)[] = [];
+
+  function setup(grid: HTMLElement) {
+    let frame = 0;
+    const schedule = () => {
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(() => layout(grid));
+    };
+    // Re-flow when the page width changes, a tile's height changes (fonts, wrapping) or a tile is hidden.
+    const resize = new ResizeObserver(schedule);
+    resize.observe(grid);
+    for (const tile of grid.children) resize.observe(tile);
+    const mutations = new MutationObserver(schedule);
+    mutations.observe(grid, { subtree: true, attributeFilter: ['hidden'] });
+    cleanups.push(() => {
+      resize.disconnect();
+      mutations.disconnect();
+      cancelAnimationFrame(frame);
+    });
+
+    layout(grid);
+    // Animate later moves (filtering, resizing), not the first placement.
+    requestAnimationFrame(() => requestAnimationFrame(() => (grid.dataset.animate = '')));
+  }
+
+  document.addEventListener('astro:page-load', () => {
+    document.querySelectorAll<HTMLElement>('[data-collage]').forEach(setup);
+  });
+  document.addEventListener('astro:before-swap', () => {
+    cleanups.forEach((fn) => fn());
+    cleanups = [];
+  });
+</script>

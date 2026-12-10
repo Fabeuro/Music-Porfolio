@@ -21,7 +21,14 @@ const meta = [
 
 <article class="card" data-type={type} data-queue={JSON.stringify(toQueue(project))}>
   <div class="art">
-    <Cover title={title} colors={colors} cover={cover} eager={eager} />
+    <Cover
+      title={title}
+      colors={colors}
+      cover={cover}
+      eager={eager}
+      widths={[420, 840]}
+      sizes="(max-width: 520px) calc(100vw - 32px), (max-width: 900px) 46vw, 260px"
+    />
     {
       tracks.length > 0 && (
         <button class="play" data-play="0" data-project-id={project.id} aria-label={`Play ${title}`}>
@@ -40,6 +47,7 @@ const meta = [
 <style>
   .card {
     position: relative;
+    container-type: inline-size;
   }
 
   .art {
@@ -121,6 +129,16 @@ const meta = [
       transform: none;
       width: 38px;
       height: 38px;
+    }
+  }
+
+  /* Narrow collage tiles (two columns on phones). */
+  @container (max-width: 200px) {
+    .play {
+      right: 8px;
+      bottom: 8px;
+      width: 34px;
+      height: 34px;
     }
   }
 </style>
