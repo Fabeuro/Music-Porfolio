@@ -47,6 +47,7 @@ tracks:
     note: Music for a club/rave that happens 100 miles underground.
 videos: []
 cover: covers/image_2026-12-10_015957279.png
+backdrop: backdrops/image_2026-12-10_121401847.webp
 colors:
   - '#e5be36'
   - '#5296e3'
