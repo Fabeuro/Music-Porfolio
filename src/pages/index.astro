@@ -7,12 +7,13 @@ import { site } from '../config';
 import { getProjects, projectHref, toQueue, year } from '../lib/projects';
 
 const projects = await getProjects();
+// Newest featured project, or simply the newest one. Undefined when there are no projects yet.
 const featured = projects.find((p) => p.data.featured) ?? projects[0];
 const selected = projects.filter((p) => p !== featured).slice(0, 4);
 ---
 
 <Base>
-  <section class="container section hero">
+  <section class:list={['container section hero', { solo: !featured }]}>
     <div class="intro">
       {site.availability && <p class="status">{site.availability}</p>}
       <h1>{site.tagline}</h1>
@@ -20,33 +21,62 @@ const selected = projects.filter((p) => p !== featured).slice(0, 4);
         I'm {site.name}, a {site.role.toLowerCase()} based in {site.location}. This is a placeholder intro — swap it for a
         sentence or two about your sound.
       </p>
-      <div class="actions" data-queue={JSON.stringify(toQueue(featured))}>
-        <button class="btn btn-primary" data-play="0" data-project-id={featured.id}>
-          <Icon name="play" /> Play latest
-        </button>
-        <a class="btn" href="/projects">Browse work</a>
-      </div>
+      {
+        featured ? (
+          <div class="actions" data-queue={JSON.stringify(toQueue(featured))}>
+            <button class="btn btn-primary" data-play="0" data-project-id={featured.id}>
+              <Icon name="play" /> Play latest
+            </button>
+            <a class="btn" href="/projects">
+              Browse work
+            </a>
+          </div>
+        ) : (
+          <div class="actions">
+            <a class="btn btn-primary" href="/about">
+              About me
+            </a>
+            <a class="btn" href="/contact">
+              Get in touch
+            </a>
+          </div>
+        )
+      }
     </div>
 
-    <a class="feature" href={projectHref(featured)}>
-      <Cover title={featured.data.title} colors={featured.data.colors} cover={featured.data.cover} width={640} eager />
-      <div class="feature-meta">
-        <span class="eyebrow">Latest release</span>
-        <strong>{featured.data.title}</strong>
-        <span class="muted">{featured.data.type} · {year(featured.data.release)}</span>
-      </div>
-    </a>
+    {
+      featured && (
+        <a class="feature" href={projectHref(featured)}>
+          <Cover title={featured.data.title} colors={featured.data.colors} cover={featured.data.cover} width={640} eager />
+          <div class="feature-meta">
+            <span class="eyebrow">Latest release</span>
+            <strong>{featured.data.title}</strong>
+            <span class="muted">
+              {featured.data.type} · {year(featured.data.release)}
+            </span>
+          </div>
+        </a>
+      )
+    }
   </section>
 
-  <section class="container section">
-    <div class="section-head">
-      <h2>Selected work</h2>
-      <a href="/projects" class="link-arrow">All projects <Icon name="arrow-right" /></a>
-    </div>
-    <div class="grid">
-      {selected.map((p) => <ProjectCard project={p} />)}
-    </div>
-  </section>
+  {
+    selected.length > 0 && (
+      <section class="container section">
+        <div class="section-head">
+          <h2>Selected work</h2>
+          <a href="/projects" class="link-arrow">
+            All projects <Icon name="arrow-right" />
+          </a>
+        </div>
+        <div class="grid">
+          {selected.map((p) => (
+            <ProjectCard project={p} />
+          ))}
+        </div>
+      </section>
+    )
+  }
 
   <section class="container section">
     <div class="cta">
@@ -65,6 +95,10 @@ const selected = projects.filter((p) => p !== featured).slice(0, 4);
     grid-template-columns: minmax(0, 1.25fr) minmax(0, 0.75fr);
     align-items: center;
     gap: clamp(28px, 6vw, 72px);
+  }
+
+  .hero.solo {
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .intro {

@@ -12,7 +12,13 @@ const types = [...new Set(projects.map((p) => p.data.type))];
     <header class="head">
       <div>
         <h1>Work</h1>
-        <p class="muted">{projects.length} projects — click one to open its track list.</p>
+        <p class="muted">
+          {
+            projects.length > 0
+              ? `${projects.length} ${projects.length === 1 ? 'project' : 'projects'} — click one to open its track list.`
+              : 'New music is on the way — check back soon.'
+          }
+        </p>
       </div>
       {
         types.length > 1 && (
