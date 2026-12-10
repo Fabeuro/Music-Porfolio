@@ -62,6 +62,7 @@ videos:
     file: ''
     url: https://www.youtube.com/watch?v=gewWc8tvECk
 cover: covers/image_2026-12-09_194957679.png
+backdrop: backdrops/image_2026-12-10_121256290.webp
 colors:
   - '#b34630'
   - '#edd6cd'
