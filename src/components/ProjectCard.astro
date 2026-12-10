@@ -10,11 +10,9 @@ interface Props {
   /** Crop the cover to this width / height ratio (carousel cards share one height). */
   ratio?: number;
   sizes?: string;
-  /** Small catalogue number shown on the cover, e.g. 3 → "P03". */
-  index?: number;
 }
 
-const { project, eager, ratio, sizes, index } = Astro.props;
+const { project, eager, ratio, sizes } = Astro.props;
 const { title, type, release, colors, cover, tracks, videos } = project.data;
 // Colour pulled from the cover art for the hover block behind it.
 const pop = await coverAccent(project);
@@ -38,7 +36,6 @@ const meta = [
       widths={[420, 840]}
       sizes={sizes ?? '(max-width: 520px) calc(50vw - 24px), (max-width: 900px) 46vw, 260px'}
     />
-    {index !== undefined && <span class="num tag tag-ink" aria-hidden="true">P{String(index).padStart(2, '0')}</span>}
     {
       tracks.length > 0 && (
         <button class="play" data-play="0" data-project-id={project.id} aria-label={`Play ${title}`}>
@@ -85,14 +82,6 @@ const meta = [
     filter: saturate(1.15) contrast(1.05);
   }
 
-  .num {
-    position: absolute;
-    top: 10px;
-    left: 10px;
-    z-index: 2;
-    pointer-events: none;
-  }
-
   .info {
     padding-top: 14px;
   }
@@ -103,13 +92,22 @@ const meta = [
     text-transform: uppercase;
   }
 
+  /* On hover a lime highlight sweeps behind the title and the text turns dark,
+     so it reads on the light page, the dark page and the black carousel reel. */
   h3 a {
-    background: linear-gradient(var(--accent), var(--accent)) 0 85% / 0% 40% no-repeat;
-    transition: background-size 0.35s var(--ease-io);
+    margin: 0 -4px;
+    padding: 1px 4px;
+    background: linear-gradient(var(--accent), var(--accent)) 0 0 / 0% 100% no-repeat;
+    box-decoration-break: clone;
+    -webkit-box-decoration-break: clone;
+    transition:
+      background-size 0.3s var(--ease-io),
+      color 0.15s 0.08s;
   }
 
   .card:hover h3 a {
-    background-size: 100% 40%;
+    background-size: 100% 100%;
+    color: #0e0e10;
   }
 
   .meta {

@@ -38,6 +38,18 @@ const bars = [3, 1, 2, 1, 3, 2, 1, 1, 3, 1, 2, 3, 1, 2, 1, 3, 2, 1, 1, 2];
         <div class="poster">
           <div class="slab" />
           <p class="ghost" data-layer="ghost">Score / SFX / Games</p>
+          <svg class="reticle" data-layer="reticle" viewBox="-100 -100 200 200">
+            <g class="draw">
+              <circle r="96" class="thin" />
+              <circle r="70" class="dash" />
+              <circle r="44" class="thin" />
+              <path d="M-100 0H-52M52 0H100M0-100V-52M0 52V100" class="thick" />
+              <path d="M-8 0H8M0-8V8" class="thick" />
+            </g>
+            <g class="spin">
+              <path d="M0-70A70 70 0 0 1 60.6-35" class="arc" />
+            </g>
+          </svg>
           <div class="band lime" data-layer="lime">
             <div class="band-in">
               <span class="run">{tape}</span>
@@ -58,18 +70,6 @@ const bars = [3, 1, 2, 1, 3, 2, 1, 1, 3, 1, 2, 3, 1, 2, 1, 3, 2, 1, 1, 2];
               </span>
             </div>
           </div>
-          <svg class="reticle" data-layer="reticle" viewBox="-100 -100 200 200">
-            <g class="draw">
-              <circle r="96" class="thin" />
-              <circle r="70" class="dash" />
-              <circle r="44" class="thin" />
-              <path d="M-100 0H-52M52 0H100M0-100V-52M0 52V100" class="thick" />
-              <path d="M-8 0H8M0-8V8" class="thick" />
-            </g>
-            <g class="spin">
-              <path d="M0-70A70 70 0 0 1 60.6-35" class="arc" />
-            </g>
-          </svg>
           <div class="hz hazard" data-layer="hz" />
           <p class="corner tl" data-layer="tl">
             <span class="in">
@@ -96,29 +96,29 @@ const bars = [3, 1, 2, 1, 3, 2, 1, 1, 3, 1, 2, 3, 1, 2, 1, 3, 2, 1, 1, 2];
             <span class="line l2" data-layer="l2">
               <span class="in">{last}</span>
             </span>
-            <div class="meta" data-layer="meta">
-              <span class="in">
-                <svg class="hexes" viewBox="0 0 92 40">
-                  <path d="M10 2h20l10 18-10 18H10L0 20z" class="hex-fill" />
-                  <text x="20" y="25">01</text>
-                  <path d="M58 3h18l9 17-9 17H58l-9-17z" class="hex-line" />
-                  <path d="M61 14l12 12M73 14L61 26" class="hex-line" />
-                </svg>
-                <svg class="barcode" viewBox="0 0 60 28">
-                  {bars.reduce<{ x: number; els: { x: number; w: number }[] }>(
-                    (acc, w) => ({ x: acc.x + w + 1.4, els: [...acc.els, { x: acc.x, w }] }),
-                    { x: 0, els: [] },
-                  ).els.map((b) => (
-                    <rect x={b.x} y="0" width={b.w} height="28" />
-                  ))}
-                </svg>
-                <span class="meta-text">
-                  Score / SFX / Dev
-                  <br />
-                  {site.availability}
-                </span>
+          </div>
+          <div class="meta" data-layer="meta">
+            <span class="in">
+              <svg class="hexes" viewBox="0 0 92 40">
+                <path d="M10 2h20l10 18-10 18H10L0 20z" class="hex-fill" />
+                <text x="20" y="25">01</text>
+                <path d="M58 3h18l9 17-9 17H58l-9-17z" class="hex-line" />
+                <path d="M61 14l12 12M73 14L61 26" class="hex-line" />
+              </svg>
+              <svg class="barcode" viewBox="0 0 60 28">
+                {bars.reduce<{ x: number; els: { x: number; w: number }[] }>(
+                  (acc, w) => ({ x: acc.x + w + 1.4, els: [...acc.els, { x: acc.x, w }] }),
+                  { x: 0, els: [] },
+                ).els.map((b) => (
+                  <rect x={b.x} y="0" width={b.w} height="28" />
+                ))}
+              </svg>
+              <span class="meta-text">
+                Score / SFX / Dev
+                <br />
+                {site.availability}
               </span>
-            </div>
+            </span>
           </div>
 
           <svg class="edge" data-layer="edge" viewBox="0 0 100 100" preserveAspectRatio="none">
@@ -145,6 +145,12 @@ const bars = [3, 1, 2, 1, 3, 2, 1, 1, 3, 1, 2, 3, 1, 2, 1, 3, 2, 1, 1, 2];
   .splash {
     --h: max(460px, calc(100svh - var(--header-h)));
     --name: min(28vw, 30svh, 340px);
+    --name-x: clamp(18px, 6vw, 110px);
+    /* Film strip size and position (the pill below it is placed from these). */
+    --fh: clamp(54px, 9.5svh, 92px);
+    --edge: 17px;
+    --film-top: 77%;
+    --film-h: calc(var(--fh) + 2 * var(--edge));
     position: sticky;
     top: var(--header-h);
     z-index: 20;
@@ -246,10 +252,10 @@ const bars = [3, 1, 2, 1, 3, 2, 1, 1, 3, 1, 2, 3, 1, 2, 1, 3, 2, 1, 1, 2];
   /* Film strip: frames of cover art between two rows of sprocket holes. It is drawn
      in the text colour, so it stands out on both the light and the dark page. */
   .film {
-    --fh: clamp(54px, 9.5svh, 92px);
-    --edge: 17px;
-    top: 76%;
-    height: calc(var(--fh) + 2 * var(--edge));
+    top: var(--film-top);
+    height: var(--film-h);
+    /* Tilted the other way, so it crosses the lime band low on the left. */
+    rotate: 8deg;
   }
 
   .film .band-in {
@@ -321,10 +327,12 @@ const bars = [3, 1, 2, 1, 3, 2, 1, 1, 3, 1, 2, 3, 1, 2, 1, 3, 2, 1, 1, 2];
   }
 
   /* ---------- Ornaments ---------- */
+  /* Centred on the O of the first name (the script measures where it is; this is a close guess). */
   .reticle {
     position: absolute;
-    right: 7vw;
-    top: 9%;
+    left: var(--ret-x, calc(var(--name-x) + 2.35 * var(--name)));
+    top: var(--ret-y, 34%);
+    translate: -50% -50%;
     width: min(52svh, 40vw);
     height: auto;
     overflow: visible;
@@ -411,8 +419,8 @@ const bars = [3, 1, 2, 1, 3, 2, 1, 1, 3, 1, 2, 3, 1, 2, 1, 3, 2, 1, 1, 2];
   /* ---------- Name ---------- */
   .name {
     position: absolute;
-    left: clamp(18px, 6vw, 110px);
-    top: 50%;
+    left: var(--name-x);
+    top: 46%;
     transform: translateY(-52%);
     display: grid;
     justify-items: start;
@@ -443,8 +451,18 @@ const bars = [3, 1, 2, 1, 3, 2, 1, 1, 3, 1, 2, 3, 1, 2, 1, 3, 2, 1, 1, 2];
     margin-left: 0.5em;
   }
 
+  /* Sits just below the film strip. The strip slopes down to the right, so the pill is
+     placed from where the strip is at the pill's right end, and never past the bottom. */
   .meta {
-    margin: 18px 0 0 0.5em;
+    --meta-x: calc(var(--name-x) + 8px);
+    --meta-w: 520px;
+    position: absolute;
+    left: var(--meta-x);
+    top: min(
+      calc(var(--film-top) + var(--film-h) * 1.01 + 0.1405 * (var(--meta-x) + var(--meta-w) - 50vw) + 12px),
+      calc(100% - 56px)
+    );
+    margin: 0;
   }
 
   /* A solid pill so the small print stays readable when a band runs behind it. */
@@ -598,14 +616,12 @@ const bars = [3, 1, 2, 1, 3, 2, 1, 1, 3, 1, 2, 3, 1, 2, 1, 3, 2, 1, 1, 2];
       display: none;
     }
 
-    .reticle {
-      right: -14vw;
-      top: 6%;
-      width: 70vw;
+    .splash {
+      --name-x: var(--pad);
     }
 
-    .name {
-      left: var(--pad);
+    .reticle {
+      width: 62vw;
     }
 
     .l2 {
@@ -613,7 +629,15 @@ const bars = [3, 1, 2, 1, 3, 2, 1, 1, 3, 1, 2, 3, 1, 2, 1, 3, 2, 1, 1, 2];
     }
 
     .meta {
-      margin-left: 0.25em;
+      --meta-x: calc(var(--name-x) + 4px);
+      --meta-w: 150px;
+    }
+
+    /* The pill takes the bottom left, so the scroll cue moves to the right. */
+    .cue {
+      left: auto;
+      right: var(--pad);
+      translate: none;
     }
 
     .meta-text {
@@ -650,10 +674,11 @@ const bars = [3, 1, 2, 1, 3, 2, 1, 1, 3, 1, 2, 3, 1, 2, 1, 3, 2, 1, 1, 2];
 
     const anims: Animation[] = [];
     const vw = innerWidth / 100;
-    // Bands are turned -18°; to slide one along its own length, move it along that angle.
-    const along = (d: number) => {
-      const r = (18 * Math.PI) / 180;
-      return `${(d * Math.cos(r)).toFixed(1)}px ${(-d * Math.sin(r)).toFixed(1)}px`;
+    // To slide a band along its own length, move it along its angle (the lime band
+    // is turned -18°, the film strip 8°).
+    const along = (d: number, deg: number) => {
+      const r = (deg * Math.PI) / 180;
+      return `${(d * Math.cos(r)).toFixed(1)}px ${(d * Math.sin(r)).toFixed(1)}px`;
     };
 
     const add = (selector: string, frames: Keyframe[], timing: KeyframeAnimationOptions = {}) => {
@@ -671,8 +696,8 @@ const bars = [3, 1, 2, 1, 3, 2, 1, 1, 3, 1, 2, 3, 1, 2, 1, 3, 2, 1, 1, 2];
     // Inside them, the pieces drift so the whole poster shifts as it opens.
     add('[data-layer="l1"]', [{ translate: '0 0' }, { translate: '-26vw 0' }], { duration: 900, easing: 'ease-in' });
     add('[data-layer="l2"]', [{ translate: '0 0' }, { translate: '26vw 0' }], { duration: 900, easing: 'ease-in' });
-    add('[data-layer="lime"]', [{ translate: '0 0' }, { translate: along(45 * vw) }]);
-    add('[data-layer="film"]', [{ translate: '0 0' }, { translate: along(-45 * vw) }]);
+    add('[data-layer="lime"]', [{ translate: '0 0' }, { translate: along(45 * vw, -18) }]);
+    add('[data-layer="film"]', [{ translate: '0 0' }, { translate: along(-45 * vw, 8) }]);
     add('[data-layer="reticle"]', [{ rotate: '0deg', scale: '1' }, { rotate: '150deg', scale: '1.6' }]);
     add('[data-layer="ghost"]', [{ translate: '0 0' }, { translate: '0 -40%' }]);
     add('[data-layer="edge"]', [{ opacity: 0 }, { opacity: 1 }], { duration: 50 });
@@ -706,12 +731,45 @@ const bars = [3, 1, 2, 1, 3, 2, 1, 1, 3, 1, 2, 3, 1, 2, 1, 3, 2, 1, 1, 2];
     };
   }
 
+  // Centre the crosshair on the last letter of the first name. Measured from the layout
+  // (not the screen), so it is right even while the scroll animation has moved things.
+  function aim(root: HTMLElement) {
+    const name = root.querySelector<HTMLElement>('.half.a .name');
+    const line = name?.querySelector<HTMLElement>('.l1');
+    const text = line?.querySelector('.in')?.firstChild;
+    if (!name || !line || !text?.textContent) return;
+    const range = document.createRange();
+    const end = text.textContent.trimEnd().length;
+    range.setStart(text, end - 1);
+    range.setEnd(text, end);
+    const glyph = range.getBoundingClientRect();
+    const box = line.getBoundingClientRect();
+    const size = parseFloat(getComputedStyle(line).fontSize);
+    // Name block position without its translateY(-52%).
+    const nameTop = name.offsetTop - 0.52 * name.offsetHeight;
+    const x = name.offsetLeft + line.offsetLeft + (glyph.left - box.left) + glyph.width / 2;
+    // Capitals sit a little above the middle of the line box.
+    const y = nameTop + line.offsetTop + line.offsetHeight / 2 + size * 0.04;
+    root.style.setProperty('--ret-x', `${x.toFixed(1)}px`);
+    root.style.setProperty('--ret-y', `${y.toFixed(1)}px`);
+  }
+
+  let aimCleanup: (() => void) | undefined;
+
   document.addEventListener('astro:page-load', () => {
     const root = document.querySelector<HTMLElement>('[data-splash]');
-    if (root) setup(root);
+    if (!root) return;
+    const reaim = () => aim(root);
+    reaim();
+    document.fonts.ready.then(reaim);
+    addEventListener('resize', reaim);
+    aimCleanup = () => removeEventListener('resize', reaim);
+    setup(root);
   });
 
   document.addEventListener('astro:before-swap', () => {
+    aimCleanup?.();
+    aimCleanup = undefined;
     cleanup?.();
     cleanup = undefined;
   });

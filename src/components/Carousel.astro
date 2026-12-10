@@ -53,7 +53,7 @@ const pad = (n: number) => String(n).padStart(2, '0');
           const r = shape(p);
           return (
             <li class="slide" style={`--r:${r.toFixed(3)}`}>
-              <ProjectCard project={p} ratio={r} index={i + 1} sizes={`${Math.round(320 * r)}px`} />
+              <ProjectCard project={p} ratio={r} sizes={`${Math.round(320 * r)}px`} />
             </li>
           );
         })
@@ -219,11 +219,6 @@ const pad = (n: number) => String(n).padStart(2, '0');
   .slide :global(img) {
     -webkit-user-drag: none;
     user-select: none;
-  }
-
-  /* On the black reel the card titles turn dark when their lime highlight sweeps in. */
-  .slide :global(.card:hover h3 a) {
-    color: var(--ink);
   }
 
   .all {

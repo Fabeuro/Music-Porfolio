@@ -108,8 +108,8 @@ const skills = [
         <Image
           src={profile}
           alt={`Portrait of ${site.name}`}
-          widths={[280, 560]}
-          sizes="(max-width: 700px) 220px, 280px"
+          widths={[400, 800]}
+          sizes="(max-width: 760px) 320px, 400px"
           loading="eager"
         />
       </div>
@@ -117,7 +117,6 @@ const skills = [
       <span class="tick t2" aria-hidden="true"></span>
       <span class="tick t3" aria-hidden="true"></span>
       <span class="tick t4" aria-hidden="true"></span>
-      <span class="tag tag-ink id" aria-hidden="true">MM // About 02</span>
     </div>
     <div class="bio" data-reveal="right" style="--d:100ms">
       <p class="sh-kicker">Game Composer / Sound Designer / Game Developer</p>
@@ -128,6 +127,33 @@ const skills = [
       <ul class="facts">
         <li><Icon name="pin" size={16} /> {site.location}</li>
         <li>English, French, Spanish</li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="container section more">
+    <div class="more-head" data-reveal>
+      <p class="sh-kicker">Off the clock</p>
+      <h2 class="title">More about me</h2>
+    </div>
+    <div class="more-body" data-reveal style="--d:80ms">
+      <div class="prose">
+        <p>
+          Music has always been a massive part of my life. I grew up moving around a lot. Living on 5 different
+          continents in 8 different countries. Music was one of the few consistent things in my life. I taught
+          myself piano starting at age 7, and then picked up production at around age 15.
+        </p>
+        <p>
+          Being exposed to so many cultures at such a young age has a lasting impact on my music. I'm most
+          creatively stimulated when I'm trying to find interesting sounds or instruments to mix and match in ways
+          you wouldn't expect.
+        </p>
+      </div>
+      <p class="core">At my core I'm an <mark>explorer.</mark></p>
+      <ul class="now">
+        <li><span>Playing</span> Cyberpunk 2077</li>
+        <li><span>On repeat</span> Philosophie Du Soi by PAON</li>
+        <li><span>Learning</span> Orchestral arranging</li>
       </ul>
     </div>
   </section>
@@ -217,7 +243,7 @@ const skills = [
 <style>
   .intro {
     display: grid;
-    grid-template-columns: minmax(0, 280px) minmax(0, 1fr);
+    grid-template-columns: minmax(0, 400px) minmax(0, 1fr);
     gap: clamp(32px, 6vw, 72px);
     align-items: center;
   }
@@ -279,12 +305,6 @@ const skills = [
     border-width: 0 2px 2px 0;
   }
 
-  .id {
-    position: absolute;
-    left: 28px;
-    bottom: 30px;
-  }
-
   .bio {
     display: grid;
     gap: 18px;
@@ -327,6 +347,62 @@ const skills = [
     grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr);
     gap: clamp(32px, 5vw, 64px);
     align-items: start;
+  }
+
+  /* More about me */
+  .more {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.45fr);
+    gap: clamp(24px, 5vw, 64px);
+    align-items: start;
+    padding-top: clamp(28px, 4vw, 44px);
+    border-top: 1.5px dashed var(--line-strong);
+  }
+
+  .more-head .sh-kicker {
+    margin-bottom: 10px;
+  }
+
+  .more-body {
+    display: grid;
+    gap: 24px;
+  }
+
+  .core {
+    font: 600 clamp(26px, 3vw, 36px) / 1.05 var(--display);
+    text-transform: uppercase;
+  }
+
+  .core mark {
+    padding: 0 0.12em;
+    background: var(--accent);
+    color: #0e0e10;
+  }
+
+  .now {
+    display: grid;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    border-top: 1.5px solid var(--text);
+  }
+
+  .now li {
+    display: flex;
+    align-items: baseline;
+    gap: 16px;
+    padding: 12px 0;
+    border-bottom: 1.5px dashed var(--line-strong);
+    font-size: 15px;
+  }
+
+  .now span {
+    flex: none;
+    width: 96px;
+    font: 600 11px/1 var(--mono);
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--muted);
   }
 
   /* Experience */
@@ -563,12 +639,13 @@ const skills = [
 
   @media (max-width: 760px) {
     .intro,
+    .more,
     .split {
       grid-template-columns: 1fr;
     }
 
     .portrait-wrap {
-      max-width: 240px;
+      max-width: 320px;
     }
   }
 </style>
