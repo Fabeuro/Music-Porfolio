@@ -1,0 +1,289 @@
+---
+/**
+ * Page change effect: accent-colored shutters drop over the page, the name of the next page
+ * flashes up in big spaced-out type, then the shutters pull away to reveal it.
+ * Skipped for visitors who ask for reduced motion.
+ */
+const COLUMNS = 6;
+---
+
+<div id="pt" class="pt" aria-hidden="true" hidden transition:persist="page-transition">
+  <div class="pt-cols">{Array.from({ length: COLUMNS }, () => <i></i>)}</div>
+  <div class="pt-ink">
+    <div class="pt-stripe"></div>
+    <div class="pt-top">
+      <p class="pt-mono"><span class="pt-play"></span>Loading <b data-pt-path>/</b></p>
+      <svg class="pt-reg" viewBox="0 0 24 24"><path d="M12 2v20M2 12h20"></path><rect x="17" y="16" width="3" height="3"></rect><rect x="4" y="5" width="3" height="3"></rect></svg>
+    </div>
+    <p class="pt-label" data-pt-label>Home</p>
+    <div class="pt-rule"></div>
+    <div class="pt-bottom">
+      <svg class="pt-hexes" viewBox="0 0 92 40">
+        <path d="M1 20L12 1L34 1L45 20L34 39L12 39Z"></path>
+        <text x="23" y="25" class="on-fill" data-pt-num>00</text>
+        <path class="line" d="M48 20L58.5 2L79.5 2L90 20L79.5 38L58.5 38Z"></path>
+        <text x="69" y="25">X</text>
+      </svg>
+      <div class="pt-bar"><i></i></div>
+      <p class="pt-mono">MM-26 // Los Angeles, CA</p>
+      <span class="pt-dots"></span>
+    </div>
+  </div>
+</div>
+
+<style>
+  .pt {
+    position: fixed;
+    inset: 0;
+    z-index: 1000;
+    pointer-events: none;
+    color: var(--accent-ink);
+  }
+
+  .pt[hidden] {
+    display: none;
+  }
+
+  .pt-cols {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+  }
+
+  .pt-cols i {
+    background: var(--accent);
+    transform: scaleY(0);
+    transform-origin: 50% 0;
+    /* Hairline seams between the shutters while they move. */
+    box-shadow: inset -1px 0 rgb(11 11 13 / 0.12);
+  }
+
+  .pt-ink {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    grid-template-rows: auto 1fr auto auto;
+    grid-template-columns: minmax(0, 1fr);
+    padding: clamp(20px, 4vw, 48px) clamp(20px, 4vw, 48px) clamp(20px, 4vw, 48px) clamp(48px, 7vw, 96px);
+    opacity: 0;
+  }
+
+  .pt-stripe {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    width: clamp(18px, 2.4vw, 30px);
+    background: repeating-linear-gradient(-45deg, var(--accent-ink) 0 7px, transparent 7px 14px);
+  }
+
+  .pt-top,
+  .pt-bottom {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+  }
+
+  .pt-mono {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font: 600 12px/1 var(--mono);
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+  }
+
+  .pt-mono b {
+    font-weight: 700;
+  }
+
+  .pt-play {
+    width: 0;
+    height: 0;
+    border-block: 5px solid transparent;
+    border-left: 8px solid currentColor;
+  }
+
+  .pt-reg {
+    width: 26px;
+    height: 26px;
+    fill: currentColor;
+    stroke: currentColor;
+    stroke-width: 1.5;
+  }
+
+  .pt-label {
+    align-self: center;
+    font: 700 calc(min(15vw, 168px) * var(--fit, 1)) / 0.9 var(--font);
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+  }
+
+  .pt-rule {
+    height: 10px;
+    margin-bottom: 22px;
+    border-top: 1.5px dashed currentColor;
+    background: linear-gradient(currentColor, currentColor) 0 0 / 1.5px 10px no-repeat,
+      linear-gradient(currentColor, currentColor) 33% 0 / 1.5px 10px no-repeat,
+      linear-gradient(currentColor, currentColor) 66% 0 / 1.5px 10px no-repeat,
+      linear-gradient(currentColor, currentColor) 100% 0 / 1.5px 10px no-repeat;
+  }
+
+  .pt-hexes {
+    flex: none;
+    width: 92px;
+    height: 40px;
+    fill: currentColor;
+    font: 700 14px var(--mono);
+    text-anchor: middle;
+  }
+
+  .pt-hexes .line {
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+  }
+
+  .pt-hexes .on-fill {
+    fill: var(--accent);
+  }
+
+  .pt-bar {
+    flex: 1;
+    max-width: 320px;
+    height: 10px;
+    border: 1.5px solid currentColor;
+    padding: 2px;
+  }
+
+  .pt-bar i {
+    display: block;
+    height: 100%;
+    background: repeating-linear-gradient(90deg, currentColor 0 6px, transparent 6px 9px);
+    transform: scaleX(0);
+    transform-origin: 0 50%;
+  }
+
+  .pt-dots {
+    width: 34px;
+    height: 34px;
+    background: radial-gradient(circle, currentColor 1.6px, transparent 2px) 0 0 / 8.5px 8.5px;
+  }
+
+  @media (max-width: 640px) {
+    .pt-bottom .pt-mono,
+    .pt-dots {
+      display: none;
+    }
+  }
+</style>
+
+<script>
+  const root = document.getElementById('pt') as HTMLElement;
+  const cols = [...root.querySelectorAll<HTMLElement>('.pt-cols i')];
+  const ink = root.querySelector<HTMLElement>('.pt-ink')!;
+  const bar = root.querySelector<HTMLElement>('.pt-bar i')!;
+  const label = root.querySelector<HTMLElement>('[data-pt-label]')!;
+  const path = root.querySelector<HTMLElement>('[data-pt-path]')!;
+  const num = root.querySelector<HTMLElement>('[data-pt-num]')!;
+  const still = matchMedia('(prefers-reduced-motion: reduce)');
+
+  const PAGES: Record<string, [string, string]> = {
+    '/': ['Home', '00'],
+    '/projects': ['Work', '01'],
+    '/about': ['About', '02'],
+    '/contact': ['Contact', '03'],
+  };
+  const EASE = 'cubic-bezier(0.76, 0, 0.24, 1)';
+
+  let covered = false;
+
+  /** Freeze every running animation where it is, so a new one can start from there. */
+  function freeze() {
+    for (const el of [...cols, ink, bar]) {
+      for (const a of el.getAnimations()) {
+        try {
+          a.commitStyles();
+        } catch {}
+        a.cancel();
+      }
+    }
+  }
+
+  function describe(url: URL) {
+    const p = url.pathname.replace(/\/+$/, '') || '/';
+    const known = PAGES[p];
+    const name = known?.[0] ?? decodeURIComponent(p.split('/').pop() ?? '').replace(/[-_]+/g, ' ');
+    label.textContent = name;
+    // Shrink the type until the longest word fits on screen (long names still wrap between words).
+    label.style.setProperty('--fit', '1');
+    const over = label.scrollWidth / Math.max(label.clientWidth, 1);
+    if (over > 1) label.style.setProperty('--fit', (0.97 / over).toFixed(3));
+    path.textContent = p;
+    num.textContent = known?.[1] ?? 'P' + String((p.length % 9) + 1);
+  }
+
+  async function cover(to: URL) {
+    freeze();
+    root.hidden = false;
+    describe(to); // after unhiding, so the label can be measured
+    cols.forEach((c) => (c.style.transformOrigin = '50% 0'));
+    const anims = [
+      ...cols.map((c, i) =>
+        c.animate([{ transform: 'scaleY(1)' }], { duration: 260, delay: i * 24, easing: EASE, fill: 'forwards' }),
+      ),
+      ink.animate(
+        [
+          { opacity: 1, clipPath: 'inset(0 100% 0 0)' },
+          { opacity: 1, clipPath: 'inset(0 0 0 0)' },
+        ],
+        { duration: 150, delay: 190, easing: 'steps(5)', fill: 'forwards' },
+      ),
+      bar.animate([{ transform: 'scaleX(0)' }, { transform: 'scaleX(1)' }], {
+        duration: 260,
+        delay: 150,
+        easing: 'steps(10)',
+        fill: 'forwards',
+      }),
+    ];
+    covered = true;
+    await Promise.all(anims.map((a) => a.finished)).catch(() => {});
+    freeze();
+  }
+
+  async function uncover() {
+    if (!covered) return;
+    covered = false;
+    freeze();
+    cols.forEach((c) => (c.style.transformOrigin = '50% 100%'));
+    const anims = [
+      ink.animate([{ opacity: 0 }], { duration: 90, easing: 'steps(3)', fill: 'forwards' }),
+      ...cols.map((c, i) =>
+        c.animate([{ transform: 'scaleY(0)' }], {
+          duration: 300,
+          delay: 40 + i * 24,
+          easing: EASE,
+          fill: 'forwards',
+        }),
+      ),
+    ];
+    await Promise.all(anims.map((a) => a.finished)).catch(() => {});
+    if (covered) return; // another page change started meanwhile
+    freeze();
+    for (const el of [...cols, ink, bar]) el.removeAttribute('style');
+    root.hidden = true;
+  }
+
+  document.addEventListener('astro:before-preparation', (event) => {
+    if (still.matches) return;
+    if (event.to.pathname === event.from.pathname) return; // same page, e.g. a #link
+    const load = event.loader;
+    event.loader = async () => {
+      await Promise.all([cover(event.to), load()]);
+    };
+  });
+
+  document.addEventListener('astro:after-swap', () => uncover());
+</script>

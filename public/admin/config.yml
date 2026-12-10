@@ -19,6 +19,22 @@ backend:
 media_folder: /public/media
 public_folder: /media
 
+# Upload rules for every file field.
+media_libraries:
+  all:
+    # GitHub refuses very large files sent from the editor (the save fails with "Failed to fetch"),
+    # so refuse them up front. 15 MB fits a 6-minute MP3 at 320 kbps. WAVs and videos are far bigger.
+    max_file_size: 15728640
+    # "My Track (1).mp3" is saved as "my-track-1.mp3", which is safer in web addresses.
+    slugify_filename: true
+    # Images are converted to WebP and scaled down to fit 2048 × 2048 px when uploaded.
+    transformations:
+      raster_image:
+        format: webp
+        quality: 85
+        width: 2048
+        height: 2048
+
 collections:
   - name: projects
     label: Projects
@@ -74,10 +90,10 @@ collections:
           - name: src
             label: Audio file
             widget: file
-            accept: 'audio/*'
+            accept: '.mp3,.m4a,audio/mpeg,audio/mp4'
             media_folder: /public/audio
             public_folder: /audio
-            hint: MP3 recommended (192–320 kbps). Keep files under ~20 MB.
+            hint: Pick a song already on the site from the library. To upload a new one, export it as a 320 kbps MP3 first (under 15 MB). WAVs are too big to save.
           - name: duration
             label: Duration
             widget: string
@@ -101,15 +117,15 @@ collections:
             label: Caption
             widget: string
             required: false
-            hint: Optional, e.g. "Lantern Festival — rescore".
+            hint: Optional, e.g. "Lantern Festival (rescore)".
           - name: file
             label: Video file
             widget: file
             required: false
-            accept: 'video/*'
+            accept: '.mp4,video/mp4'
             media_folder: /public/video
             public_folder: /video
-            hint: Pick from the library. Videos are usually too large to upload here — ask for new ones to be converted and added, or use a link instead.
+            hint: Pick a video already on the site from the library. New videos are almost always over the 15 MB upload limit, so use a YouTube / Vimeo link below, or have them converted and added to the site.
           - name: url
             label: Or a YouTube / Vimeo link
             widget: string
@@ -122,7 +138,7 @@ collections:
         required: false
         media_folder: covers
         public_folder: covers
-        hint: Any shape. The tile on the Work page keeps the image's shape, so mixed sizes make a collage. At least 1000 px wide. Leave empty to use the colour gradient below.
+        hint: Any shape. The tile on the Work page keeps the image's shape, so mixed sizes make a collage. At least 1000 px wide; it's converted to WebP and scaled to fit 2048 px. Leave empty to use the colour gradient below.
 
       - name: colors
         label: Placeholder cover colours

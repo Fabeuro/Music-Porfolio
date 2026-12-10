@@ -13,7 +13,7 @@ const DEFAULT_COLORS: [string, string] = ['#3a3a44', '#16161a'];
  * The file name becomes the URL: night-transit.md → /projects/night-transit
  *
  * Projects can be edited by hand or through the content manager at /admin
- * (configured in public/admin/config.yml — keep the two in sync).
+ * (configured in public/admin/config.yml; keep the two in sync).
  */
 const projects = defineCollection({
   loader: glob({ pattern: '**/*.md', base: './src/content/projects' }),

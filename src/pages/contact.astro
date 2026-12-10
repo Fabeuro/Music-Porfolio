@@ -86,8 +86,8 @@ const projectTypes = ['Film / TV score', 'Game soundtrack', 'Production / mixing
 
       // No backend configured → open the visitor's email app with the message filled in.
       if (!endpoint) {
-        const subject = `${data.get('type')} — ${data.get('name')}`;
-        const body = `${data.get('message')}\n\n— ${data.get('name')} (${data.get('email')})`;
+        const subject = `${data.get('type')} from ${data.get('name')}`;
+        const body = `${data.get('message')}\n\n${data.get('name')} (${data.get('email')})`;
         location.href = `mailto:${form.dataset.email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
         return;
       }
@@ -99,7 +99,7 @@ const projectTypes = ['Film / TV score', 'Game soundtrack', 'Production / mixing
         form.reset();
         note.textContent = 'Thanks! Your message is on its way.';
       } catch {
-        note.textContent = `Something went wrong — email me directly at ${form.dataset.email}.`;
+        note.textContent = `Something went wrong. Email me directly at ${form.dataset.email}.`;
       }
     });
 

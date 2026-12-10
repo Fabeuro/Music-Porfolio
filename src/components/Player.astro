@@ -205,7 +205,7 @@ import { site } from '../config';
     toggle();
   });
 
-  // The router swaps <html> attributes on navigation — re-apply ours.
+  // The router swaps <html> attributes on navigation, so re-apply ours.
   document.addEventListener('astro:after-swap', sync);
   document.addEventListener('astro:page-load', sync);
 

@@ -2,11 +2,11 @@
 
 A compact music portfolio built with [Astro](https://astro.build), ready to deploy on Vercel.
 
-- **Home** — intro, latest release, selected work
-- **Work** (`/projects`) — gallery of every project, filterable by type
-- **Project pages** (`/projects/<name>`) — cover, track list, liner notes, credits, streaming links
+- **Home**: intro, latest release, selected work
+- **Work** (`/projects`): gallery of every project, filterable by type
+- **Project pages** (`/projects/<name>`): cover, track list, liner notes, credits, streaming links
 - **About** and **Contact** pages
-- **Persistent player** — music keeps playing while visitors move between pages, with media-key / lock-screen support
+- **Persistent player**: music keeps playing while visitors move between pages, with media-key / lock-screen support
 
 ## Run it locally
 
@@ -55,7 +55,7 @@ The editor's fields are defined in `public/admin/config.yml`. If you add a field
 
 ### Adding a project
 
-Create `src/content/projects/my-project.md` — the file name becomes the URL (`/projects/my-project`):
+Create `src/content/projects/my-project.md`. The file name becomes the URL (`/projects/my-project`):
 
 ```md
 ---
@@ -76,7 +76,7 @@ credits:
 tracks:                     # optional if the project has videos
   - title: First Track
     src: /audio/01.mp3
-    duration: '3:42'        # optional — read from the file if omitted
+    duration: '3:42'        # optional, read from the file if omitted
 videos:                     # optional, shown above the tracks
   - title: Scene rescore    # optional caption
     file: /video/scene.mp4  # a file in public/video…
@@ -112,5 +112,5 @@ By default the form opens the visitor's email app. To receive messages directly,
 ## Deploy to Vercel
 
 1. Push this repo to GitHub.
-2. In Vercel, **Add New → Project** and import the repo. Vercel detects Astro automatically — no settings to change.
+2. In Vercel, **Add New → Project** and import the repo. Vercel detects Astro automatically, so there are no settings to change.
 3. Once you have a domain, set `site` in `astro.config.mjs` so canonical and social-share URLs are correct.

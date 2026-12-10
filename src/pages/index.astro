@@ -19,8 +19,9 @@ const selected = projects.filter((p) => p !== featured).slice(0, 4);
       {site.availability && <p class="status">{site.availability}</p>}
       <h1>{site.tagline}</h1>
       <p class="lede">
-        I'm {site.name}, a {site.role.toLowerCase()} based in {site.location}. This is a placeholder intro — swap it for a
-        sentence or two about your sound.
+        I'm {site.name}, a game composer, sound designer and developer in Los Angeles. I love making music that moves
+        with the game: catchy menu themes, tense chase loops, full soundtracks and all the sound effects in between. I
+        also score to picture and build my own games in Unity.
       </p>
       {
         featured ? (
@@ -89,7 +90,7 @@ const selected = projects.filter((p) => p !== featured).slice(0, 4);
     <div class="cta">
       <div>
         <h2>Have a project in mind?</h2>
-        <p class="muted">Scores, productions, sound design — let's talk about what you're making.</p>
+        <p class="muted">Scores, productions, sound design. Let's talk about what you're making.</p>
       </div>
       <a class="btn btn-primary" href="/contact">Get in touch <Icon name="arrow-right" /></a>
     </div>

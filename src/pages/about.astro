@@ -5,66 +5,73 @@ import Icon from '../components/Icon.astro';
 import { site } from '../config';
 import profile from '../assets/profile.webp';
 
-const services = [
-  {
-    title: 'Game scoring',
-    text: 'Original soundtracks and in-game music — main menu themes, gameplay tracks and music for narrative scenes.',
-  },
-  {
-    title: 'Sound design',
-    text: 'Complete sound design and SFX for games across puzzle, fighting, strategy and other genres.',
-  },
-  {
-    title: 'Game development',
-    text: 'Unity and C# prototyping, gameplay and level design, 3D art and creative direction.',
-  },
-];
+const summary =
+  'Composer and multidisciplinary game developer at USC with experience creating original scores, sound effects, gameplay systems, and game art. Combines musical storytelling with hands-on Unity development and creative direction across independent and collaborative projects.';
 
+// Word for word from the resume.
 const experience = [
   {
-    group: 'Music & audio',
+    group: 'Music & Audio Experience',
     items: [
       {
-        years: '2026',
-        role: 'Contract Composer',
         org: 'Steelbox Games',
-        text: 'Original gameplay background music for a contracted game project (4-month contract).',
+        role: 'Contract Composer',
+        years: '2026 · 4-month contract',
+        bullets: ['Composed original gameplay background music for a contracted game project.'],
       },
-      { years: '', role: 'Audio Designer', org: 'USC Advanced Game Project', text: '' },
+      { org: 'USC Advanced Game Project', role: 'Audio Designer', years: '', bullets: [] },
       {
-        years: '2025–now',
-        role: 'Game Composer',
         org: 'Rak2 Games',
-        text: 'Soundtracks and in-game music for simulator games, including main menu and gameplay tracks for Barely Developers.',
+        role: 'Game Composer',
+        years: '2025–Present',
+        bullets: [
+          'Compose original soundtracks and in-game music for simulator games, including main menu and gameplay tracks for Barely Developers.',
+        ],
       },
       {
-        years: '2024–25',
-        role: 'Composer & Sound Designer',
+        org: 'The Business of Parenting Podcast',
+        role: 'Podcast Theme Music Composer',
+        years: '2025',
+        bullets: ['Composed original theme music for the podcast intro and outro.'],
+      },
+      {
         org: 'Meta',
-        text: 'Original music and complete sound design for five games across puzzle, fighting, strategy and other genres.',
+        role: 'Composer & Sound Designer',
+        years: '2024–2025',
+        bullets: [
+          'Composed original music and created complete sound design for five games across puzzle, fighting, strategy, and other genres.',
+        ],
       },
       {
-        years: '2021–22',
-        role: 'Musical Score Composer',
         org: 'El Club de Los Caballeros',
-        text: 'Music for narrative scenes and dance choreography, plus original lyrics, for a stage musical in Uruguay — collaborating in Spanish.',
+        role: 'Musical Score Composer',
+        years: '2021–2022',
+        bullets: [
+          'Composed music for narrative scenes and dance choreography, wrote original lyrics, and collaborated in Spanish on a stage musical in Uruguay.',
+        ],
       },
     ],
   },
   {
-    group: 'Game development & direction',
+    group: 'Game Development & Creative Direction',
     items: [
       {
-        years: '2025–now',
-        role: 'Art Director',
-        org: 'F16 Gamez — Snap Jaw',
-        text: 'Visual development for a roguelike horror fishing game, plus original music, sound effects, level design and programming.',
+        org: 'F16 Gamez',
+        role: 'Art Director – Snap Jaw',
+        years: '2025–Present',
+        bullets: [
+          'Lead visual development for a roguelike horror fishing game, creating concept art, 3D models, textures, animation, VFX, and lighting.',
+          'Contribute original music, sound effects, level design, programming, and production.',
+        ],
       },
       {
-        years: '2019–now',
-        role: 'Founder & Creative Director',
         org: 'tNP Studios',
-        text: 'Leading multidisciplinary teams on Rift: Genesis, a first-person momentum-driven melee action game built in Unity.',
+        role: 'Founder & Creative Director',
+        years: '2019–Present',
+        bullets: [
+          'Lead multidisciplinary teams of developers, artists, writers, voice actors, and composers; direct game design, playtesting, and marketing.',
+          'Develop Rift: Genesis, a first-person momentum-driven melee action game, in Unity; prototype combat and movement systems in C#.',
+        ],
       },
     ],
   },
@@ -73,9 +80,19 @@ const experience = [
 const skills = [
   {
     label: 'Music & audio',
-    items: ['Original scoring', 'Soundtrack composition', 'Sound design', 'SFX', 'Piano', 'Guitar', 'Ableton Live', 'Serum'],
+    items: [
+      'Original scoring',
+      'Scoring to picture',
+      'Soundtrack composition',
+      'Sound design',
+      'SFX',
+      'Piano',
+      'Guitar',
+      'Ableton Live',
+      'Serum',
+    ],
   },
-  { label: 'Game development', items: ['Unity', 'C#', 'Gameplay & level design', 'Prototyping', 'Playtesting'] },
+  { label: 'Game development', items: ['Unity', 'C#', 'Gameplay and level design', 'Prototyping', 'Playtesting'] },
   {
     label: 'Art & direction',
     items: ['Blender', '3D modeling', 'Animation', 'VFX', 'Creative direction', 'Team leadership'],
@@ -84,7 +101,7 @@ const skills = [
 ];
 ---
 
-<Base title="About" description={`About ${site.name}, ${site.role.toLowerCase()} based in ${site.location}.`}>
+<Base title="About" description={summary}>
   <section class="container section intro">
     <div class="portrait">
       <Image
@@ -96,40 +113,15 @@ const skills = [
       />
     </div>
     <div class="bio">
-      <p class="eyebrow">Game composer · Sound designer · Game developer</p>
+      <p class="eyebrow">Game Composer / Sound Designer / Game Developer</p>
       <h1>Hi, I'm {site.name}.</h1>
       <div class="prose">
-        <p>
-          I'm a composer and multidisciplinary game developer based in Los Angeles, studying Game Development and
-          Interactive Design at USC's School of Cinematic Arts as a Gerald A. Lawson Scholarship recipient.
-        </p>
-        <p>
-          I write original scores and build complete sound for games — main menu themes, gameplay music and sound
-          effects — and combine that musical storytelling with hands-on Unity development, game art and creative
-          direction.
-        </p>
-        <p>
-          Since 2019 I've run tNP Studios, leading teams of developers, artists, writers, voice actors and composers.
-        </p>
+        <p>{summary}</p>
       </div>
       <ul class="facts muted">
         <li><Icon name="pin" size={16} /> {site.location}</li>
-        <li>English · French · Spanish</li>
+        <li>English, French, Spanish</li>
       </ul>
-    </div>
-  </section>
-
-  <section class="container section">
-    <h2 class="title">What I do</h2>
-    <div class="services">
-      {
-        services.map((s) => (
-          <div class="service">
-            <h3>{s.title}</h3>
-            <p class="muted">{s.text}</p>
-          </div>
-        ))
-      }
     </div>
   </section>
 
@@ -143,13 +135,19 @@ const skills = [
             <ul class="timeline">
               {g.items.map((item) => (
                 <li>
-                  <span class="years mono">{item.years}</span>
-                  <div>
+                  <div class="head">
                     <p class="role">
-                      {item.role} <span class="muted">· {item.org}</span>
+                      {item.org} <span class="muted">· {item.role}</span>
                     </p>
-                    {item.text && <p class="desc muted">{item.text}</p>}
+                    {item.years && <span class="years mono">{item.years}</span>}
                   </div>
+                  {item.bullets.length > 0 && (
+                    <ul class="desc muted">
+                      {item.bullets.map((b) => (
+                        <li>{b}</li>
+                      ))}
+                    </ul>
+                  )}
                 </li>
               ))}
             </ul>
@@ -167,7 +165,7 @@ const skills = [
           <p class="muted">BFA, Game Development and Interactive Design</p>
           <div class="edu-meta">
             <span class="mono muted">2023–2027</span>
-            <span class="chip">Gerald A. Lawson Scholarship</span>
+            <span class="chip">Gerald A. Lawson Scholar</span>
           </div>
         </div>
       </div>
@@ -252,26 +250,6 @@ const skills = [
     margin-bottom: 18px;
   }
 
-  .services {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
-    gap: 14px;
-  }
-
-  .service {
-    display: grid;
-    align-content: start;
-    gap: 6px;
-    padding: 20px;
-    border: 1px solid var(--line);
-    border-radius: var(--radius);
-    background: var(--bg-elev);
-  }
-
-  .service p {
-    font-size: 14px;
-  }
-
   .split {
     display: grid;
     grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
@@ -295,19 +273,28 @@ const skills = [
     border-top: 1px solid var(--line);
   }
 
-  .timeline li {
+  .timeline > li {
     display: grid;
-    grid-template-columns: 76px minmax(0, 1fr);
-    gap: 12px;
+    gap: 4px;
     padding: 12px 0;
     border-bottom: 1px solid var(--line);
     font-size: 14px;
   }
 
+  /* Company and role on the left, dates on the right, like the resume. */
+  .head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 2px 16px;
+  }
+
   .years {
-    padding-top: 2px;
+    margin-left: auto;
     font-size: 12px;
     color: var(--dim);
+    white-space: nowrap;
   }
 
   .role {
@@ -319,7 +306,11 @@ const skills = [
   }
 
   .desc {
-    margin-top: 2px;
+    display: grid;
+    gap: 4px;
+    margin: 0;
+    padding-left: 18px;
+    list-style: disc;
     font-size: 13px;
     line-height: 1.5;
   }

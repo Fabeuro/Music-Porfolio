@@ -1,0 +1,285 @@
+---
+/**
+ * Animated vector art in the empty space on either side of the page (wide screens only).
+ * The left rail drifts up and the right rail drifts down; scrolling the page pushes them
+ * in opposite directions. Hidden on phones, tablets and narrow windows.
+ * The art itself lives in src/lib/rail-art.ts.
+ */
+import { leftRail, rightRail } from '../lib/rail-art';
+---
+
+<div class="rails" aria-hidden="true" transition:persist="side-rails">
+  <div class="rail left">
+    <div class="track"><div class="seq" set:html={leftRail.join('')} /></div>
+  </div>
+  <div class="rail right">
+    <div class="track"><div class="seq" set:html={rightRail.join('')} /></div>
+  </div>
+</div>
+
+<style is:global>
+  .rails {
+    display: none;
+  }
+
+  /* Only when there is real room beside the page, on a computer with a mouse. */
+  @media (min-width: 1360px) and (hover: hover) and (pointer: fine) {
+    .rails {
+      display: block;
+    }
+  }
+
+  .rail {
+    position: fixed;
+    top: var(--header-h);
+    bottom: 0;
+    z-index: 0;
+    width: calc((100% - var(--max)) / 2);
+    display: flex;
+    justify-content: center;
+    overflow: hidden;
+    pointer-events: none;
+    -webkit-mask-image: linear-gradient(to bottom, transparent, #000 14%, #000 86%, transparent);
+    mask-image: linear-gradient(to bottom, transparent, #000 14%, #000 86%, transparent);
+  }
+
+  .rail.left {
+    left: 0;
+  }
+
+  .rail.right {
+    right: 0;
+  }
+
+  .rail .track {
+    width: clamp(88px, calc(100% - 44px), 128px);
+    will-change: transform;
+  }
+
+  .rail .seq {
+    display: flex;
+    flex-direction: column;
+    gap: 44px;
+    padding-bottom: 44px;
+  }
+
+  .rail .piece {
+    display: block;
+    width: 100%;
+    height: auto;
+    overflow: visible;
+  }
+
+  /* Paint */
+  .rail .s {
+    fill: none;
+    stroke: rgb(255 255 255 / 0.3);
+    stroke-width: 1;
+  }
+
+  .rail .sa {
+    fill: none;
+    stroke: var(--accent);
+    stroke-width: 1.3;
+  }
+
+  .rail .f {
+    fill: rgb(255 255 255 / 0.45);
+  }
+
+  .rail .f2 {
+    fill: rgb(255 255 255 / 0.1);
+  }
+
+  .rail .a {
+    fill: var(--accent);
+  }
+
+  .rail .t,
+  .rail .k {
+    font-family: var(--mono);
+    font-size: 7px;
+    letter-spacing: 0.06em;
+  }
+
+  .rail .t {
+    fill: rgb(255 255 255 / 0.42);
+  }
+
+  .rail .k {
+    fill: var(--accent-ink);
+  }
+
+  .rail .tb {
+    font-size: 9px;
+    font-weight: 700;
+  }
+
+  .rail .o {
+    fill: none;
+    stroke: rgb(255 255 255 / 0.38);
+    stroke-width: 0.7;
+    font-family: var(--font);
+    font-weight: 700;
+  }
+
+  /* Motion */
+  .rail .blink {
+    animation: rail-blink 1.6s steps(1) infinite;
+  }
+
+  .rail .eq {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: rail-eq 0.9s ease-in-out infinite alternate;
+  }
+
+  .rail .spin {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: rail-spin 16s linear infinite;
+  }
+
+  .rail .chase {
+    animation: rail-chase 1.2s ease-in-out infinite;
+  }
+
+  .rail .slide {
+    animation: rail-slide 5s ease-in-out infinite alternate;
+  }
+
+  .rail .glitch {
+    animation: rail-glitch 7s steps(1) infinite;
+  }
+
+  .rail .glitch.slow {
+    animation-duration: 11s;
+  }
+
+  @keyframes rail-blink {
+    0%,
+    55% {
+      opacity: 1;
+    }
+    56%,
+    100% {
+      opacity: 0.12;
+    }
+  }
+
+  @keyframes rail-eq {
+    from {
+      transform: scaleY(0.25);
+    }
+    to {
+      transform: scaleY(1);
+    }
+  }
+
+  @keyframes rail-spin {
+    to {
+      transform: rotate(360deg);
+    }
+  }
+
+  @keyframes rail-chase {
+    0%,
+    100% {
+      opacity: 0.15;
+    }
+    30% {
+      opacity: 1;
+    }
+  }
+
+  @keyframes rail-slide {
+    to {
+      transform: translateY(98px);
+    }
+  }
+
+  @keyframes rail-glitch {
+    0%,
+    93%,
+    100% {
+      transform: none;
+      opacity: 1;
+    }
+    94% {
+      transform: translateX(6px);
+      opacity: 0.5;
+    }
+    95% {
+      transform: translateX(-5px);
+    }
+    96% {
+      transform: translateX(2px);
+      opacity: 1;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .rail * {
+      animation: none !important;
+    }
+  }
+</style>
+
+<script>
+  // Drift: the left rail moves up and the right rail moves down, forever. Page scrolling adds to it
+  // (eased, so it glides). Each rail repeats its art three times so the loop never shows a gap.
+  const wide = matchMedia('(min-width: 1360px) and (hover: hover) and (pointer: fine)');
+  const still = matchMedia('(prefers-reduced-motion: reduce)');
+  const SPEED = [16, 12]; // px per second: left, right
+  const PULL = [0.45, 0.3]; // how strongly page scrolling moves each rail
+
+  let tracks: HTMLElement[] = [];
+  let loop: number[] = [];
+  let raf = 0;
+  let eased = scrollY;
+  let start = performance.now();
+
+  function setup() {
+    if (tracks.length) return;
+    tracks = [...document.querySelectorAll<HTMLElement>('.rail .track')];
+    for (const track of tracks) {
+      const seq = track.firstElementChild!;
+      track.append(seq.cloneNode(true), seq.cloneNode(true));
+    }
+    const measure = () => {
+      loop = tracks.map((t) => (t.children[1] as HTMLElement).offsetTop - (t.children[0] as HTMLElement).offsetTop);
+    };
+    new ResizeObserver(measure).observe(tracks[0]);
+    measure();
+  }
+
+  function frame(now: number) {
+    eased += (scrollY - eased) * 0.08;
+    const seconds = (now - start) / 1000;
+    tracks.forEach((track, i) => {
+      const h = loop[i];
+      if (!h) return;
+      const p = (((seconds * SPEED[i] + eased * PULL[i]) % h) + h) % h;
+      const y = i === 0 ? -p : p - h;
+      track.style.transform = `translate3d(0, ${y.toFixed(1)}px, 0)`;
+    });
+    raf = requestAnimationFrame(frame);
+  }
+
+  function update() {
+    cancelAnimationFrame(raf);
+    raf = 0;
+    if (!wide.matches || still.matches) {
+      tracks.forEach((t) => (t.style.transform = ''));
+      return;
+    }
+    setup();
+    eased = scrollY;
+    start = performance.now();
+    raf = requestAnimationFrame(frame);
+  }
+
+  wide.addEventListener('change', update);
+  still.addEventListener('change', update);
+  update();
+</script>
