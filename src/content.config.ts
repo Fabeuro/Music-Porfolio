@@ -35,18 +35,41 @@ const projects = defineCollection({
       tags: blank(z.array(z.string()).default([])),
       links: blank(z.array(z.object({ label: z.string(), url: z.string() })).default([])),
       credits: blank(z.array(z.object({ role: z.string(), name: z.string() })).default([])),
-      tracks: z
-        .array(
-          z.object({
-            title: z.string(),
-            /** Path in /public (e.g. /audio/01.mp3) or a full URL. */
-            src: z.string(),
-            /** Optional "3:42". If omitted it's read from the audio file in the browser. */
-            duration: blank(z.string().optional()),
-            note: blank(z.string().optional()),
-          }),
-        )
-        .min(1),
+      tracks: blank(
+        z
+          .array(
+            z.object({
+              title: z.string(),
+              /** Path in /public (e.g. /audio/01.mp3) or a full URL. */
+              src: z.string(),
+              /** Optional "3:42". If omitted it's read from the audio file in the browser. */
+              duration: blank(z.string().optional()),
+              note: blank(z.string().optional()),
+            }),
+          )
+          .default([]),
+      ),
+      /**
+       * Videos shown above the track list, e.g. a scene you scored.
+       * Each one is a file in /public/video (file: /video/scene.mp4) or a YouTube / Vimeo link (url: …).
+       * A /video/scene.jpg next to /video/scene.mp4 is used as its still frame.
+       */
+      videos: blank(
+        z
+          .array(
+            z.object({
+              title: blank(z.string().optional()),
+              file: blank(z.string().optional()),
+              url: blank(z.string().optional()),
+            }),
+          )
+          .default([]),
+      ).transform((list) =>
+        list.flatMap((v) => {
+          const src = v.url ?? v.file;
+          return src ? [{ title: v.title, src }] : [];
+        }),
+      ),
     }),
 });
 

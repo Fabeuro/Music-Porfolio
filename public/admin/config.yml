@@ -64,9 +64,9 @@ collections:
         label: Tracks
         label_singular: Track
         widget: list
-        min: 1
+        required: false
         summary: '{{fields.title}}'
-        hint: Drag to reorder. The first track plays when visitors press Play.
+        hint: Drag to reorder. The first track plays when visitors press Play. Audio already on the site can be picked from the media library.
         fields:
           - name: title
             label: Title
@@ -88,6 +88,33 @@ collections:
             widget: string
             required: false
             hint: Optional small line under the title, e.g. "feat. Someone".
+
+      - name: videos
+        label: Videos
+        label_singular: Video
+        widget: list
+        required: false
+        summary: '{{fields.title}}'
+        hint: Shown above the track list, e.g. a scene you scored. Use a video already on the site, or a YouTube / Vimeo link.
+        fields:
+          - name: title
+            label: Caption
+            widget: string
+            required: false
+            hint: Optional, e.g. "Lantern Festival — rescore".
+          - name: file
+            label: Video file
+            widget: file
+            required: false
+            accept: 'video/*'
+            media_folder: /public/video
+            public_folder: /video
+            hint: Pick from the library. Videos are usually too large to upload here — ask for new ones to be converted and added, or use a link instead.
+          - name: url
+            label: Or a YouTube / Vimeo link
+            widget: string
+            required: false
+            hint: Used instead of the file when filled in.
 
       - name: cover
         label: Cover art

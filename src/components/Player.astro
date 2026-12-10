@@ -200,7 +200,7 @@ import { site } from '../config';
   document.addEventListener('keydown', (e) => {
     if (e.code !== 'Space' || !current()) return;
     const target = e.target as HTMLElement;
-    if (target.closest('input, textarea, select, button, a, [contenteditable]')) return;
+    if (target.closest('input, textarea, select, button, a, video, iframe, [contenteditable]')) return;
     e.preventDefault();
     toggle();
   });
@@ -208,6 +208,16 @@ import { site } from '../config';
   // The router swaps <html> attributes on navigation — re-apply ours.
   document.addEventListener('astro:after-swap', sync);
   document.addEventListener('astro:page-load', sync);
+
+  // Never play a track and a video over each other ('play' doesn't bubble, so capture it).
+  document.addEventListener(
+    'play',
+    (e) => {
+      if (e.target instanceof HTMLVideoElement) audio.pause();
+    },
+    true,
+  );
+  audio.addEventListener('play', () => document.querySelectorAll('video').forEach((v) => v.pause()));
 
   /* ---------- Audio events ---------- */
   audio.addEventListener('play', sync);

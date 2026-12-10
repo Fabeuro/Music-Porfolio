@@ -1,0 +1,98 @@
+---
+/**
+ * One video: a YouTube or Vimeo link (embedded), or a file in /public/video
+ * played with the browser's own player. For a file, an image with the same
+ * name next to it (/video/scene.jpg for /video/scene.mp4) is used as the still
+ * frame shown before it plays.
+ */
+import { existsSync } from 'node:fs';
+import { join } from 'node:path';
+
+interface Props {
+  src: string;
+  title?: string;
+}
+
+const { src, title } = Astro.props;
+const label = title || 'Video';
+
+function embedUrl(url: string): string | undefined {
+  let u: URL;
+  try {
+    u = new URL(url);
+  } catch {
+    return undefined;
+  }
+  const host = u.hostname.replace(/^(www\.|m\.)/, '');
+  if (host === 'youtu.be') return `https://www.youtube-nocookie.com/embed/${u.pathname.slice(1)}`;
+  if (host === 'youtube.com' || host === 'youtube-nocookie.com') {
+    const id = u.searchParams.get('v') ?? u.pathname.match(/^\/(?:embed|shorts|live)\/([^/]+)/)?.[1];
+    if (id) return `https://www.youtube-nocookie.com/embed/${id}`;
+  }
+  if (host === 'vimeo.com' || host === 'player.vimeo.com') {
+    const [, id, hash] = u.pathname.match(/(\d+)(?:\/([0-9a-f]+))?/) ?? [];
+    if (id) return `https://player.vimeo.com/video/${id}${hash ? `?h=${hash}` : ''}`;
+  }
+  return undefined;
+}
+
+const embed = embedUrl(src);
+
+let poster: string | undefined;
+if (!embed && src.startsWith('/')) {
+  const candidate = src.replace(/\.[a-z0-9]+$/i, '.jpg');
+  if (candidate !== src && existsSync(join(process.cwd(), 'public', candidate))) poster = candidate;
+}
+---
+
+<figure class="video">
+  <div class="frame">
+    {
+      embed ? (
+        <iframe
+          src={embed}
+          title={label}
+          loading="lazy"
+          allow="autoplay; encrypted-media; fullscreen; picture-in-picture"
+          allowfullscreen
+          referrerpolicy="strict-origin-when-cross-origin"
+        />
+      ) : (
+        <video controls playsinline preload="metadata" poster={poster} aria-label={label}>
+          <source src={src} />
+          <a href={src}>Download the video</a>
+        </video>
+      )
+    }
+  </div>
+  {title && <figcaption>{title}</figcaption>}
+</figure>
+
+<style>
+  .video {
+    margin: 0;
+  }
+
+  .frame {
+    position: relative;
+    aspect-ratio: 16 / 9;
+    overflow: hidden;
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    background: #000;
+  }
+
+  .frame > * {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    border: 0;
+  }
+
+  figcaption {
+    margin-top: 10px;
+    font-size: 14px;
+    color: var(--muted);
+  }
+</style>

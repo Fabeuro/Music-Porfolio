@@ -9,22 +9,31 @@ interface Props {
 }
 
 const { project, eager } = Astro.props;
-const { title, type, release, colors, cover, tracks } = project.data;
+const { title, type, release, colors, cover, tracks, videos } = project.data;
+const count = (n: number, word: string) => `${n} ${word}${n === 1 ? '' : 's'}`;
+const meta = [
+  type,
+  year(release),
+  tracks.length > 0 && count(tracks.length, 'track'),
+  videos.length > 0 && count(videos.length, 'video'),
+].filter(Boolean);
 ---
 
 <article class="card" data-type={type} data-queue={JSON.stringify(toQueue(project))}>
   <div class="art">
     <Cover title={title} colors={colors} cover={cover} eager={eager} />
-    <button class="play" data-play="0" data-project-id={project.id} aria-label={`Play ${title}`}>
-      <Icon name="play" class="i-play" size={18} />
-      <Icon name="pause" class="i-pause" size={18} />
-    </button>
+    {
+      tracks.length > 0 && (
+        <button class="play" data-play="0" data-project-id={project.id} aria-label={`Play ${title}`}>
+          <Icon name="play" class="i-play" size={18} />
+          <Icon name="pause" class="i-pause" size={18} />
+        </button>
+      )
+    }
   </div>
   <div class="info">
     <h3><a href={projectHref(project)} class="stretch">{title}</a></h3>
-    <p class="muted">
-      {type} · {year(release)} · {tracks.length} {tracks.length === 1 ? 'track' : 'tracks'}
-    </p>
+    <p class="muted">{meta.join(' · ')}</p>
   </div>
 </article>
 

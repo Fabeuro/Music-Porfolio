@@ -36,7 +36,9 @@ Every save is committed to the GitHub repo, and Vercel automatically redeploys t
 
 The editor's fields are defined in `public/admin/config.yml`. If you add a field there, add it to `src/content.config.ts` too.
 
-**Audio tips:** upload MP3s (192–320 kbps, under ~20 MB each). WAVs are too big to stream well. Uploaded audio goes to `public/audio/` and covers go to `src/content/projects/covers/` (they're automatically resized). If the library grows into hundreds of tracks, move audio to external storage. Sveltia supports S3, Cloudflare R2 and others via `media_libraries`.
+**Audio tips:** upload MP3s (192–320 kbps, under ~20 MB each). WAVs are too big to upload or stream well. Audio already on the site can be picked from the media library in a track's **Audio file** field. Uploaded audio goes to `public/audio/` and covers go to `src/content/projects/covers/` (they're automatically resized).
+
+**Videos:** each project has a **Videos** list, shown above its tracks. Pick a file from `public/video/`, or paste a YouTube / Vimeo link. Video files are usually too big to upload through the editor, so add them to `public/video/` with git instead (see [Video files](#video-files)).
 
 ## Editing content by hand
 
@@ -67,10 +69,14 @@ links:
 credits:
   - role: Mixed by
     name: Someone
-tracks:
+tracks:                     # optional if the project has videos
   - title: First Track
-    src: /audio/my-project/01.mp3
+    src: /audio/01.mp3
     duration: '3:42'        # optional — read from the file if omitted
+videos:                     # optional, shown above the tracks
+  - title: Scene rescore    # optional caption
+    file: /video/scene.mp4  # a file in public/video…
+  - url: https://youtu.be/… # …or a YouTube / Vimeo link
 ---
 
 Liner notes in Markdown (optional).
@@ -78,9 +84,22 @@ Liner notes in Markdown (optional).
 
 ### Audio files
 
-Put audio in `public/audio/...` and reference it as `/audio/...`. The files in `public/audio/demo/` are generated placeholders — delete them once you've added real tracks.
+Put audio in `public/audio/` and reference it as `/audio/...`. Use MP3 (320 kbps) or AAC (`.m4a`). To convert a WAV with [ffmpeg](https://ffmpeg.org):
 
-Use MP3 or AAC (`.m4a`) at ~192–256 kbps for the web. If the library grows large, host audio outside the repo (e.g. Vercel Blob, Cloudflare R2, S3) and use the full URL as `src`.
+```sh
+ffmpeg -i "My Track.wav" -c:a libmp3lame -b:a 320k public/audio/my-track.mp3
+```
+
+### Video files
+
+Put videos in `public/video/` as H.264 MP4 and reference them as `/video/...`. Keep each file well under GitHub's 100 MB limit. A `.jpg` with the same name (`scene.jpg` next to `scene.mp4`) is shown as the still frame before it plays. To convert a video and grab a frame:
+
+```sh
+ffmpeg -i film.mov -c:v libx264 -preset slow -b:v 3000k -maxrate 4500k -bufsize 9000k -pix_fmt yuv420p -c:a aac -b:a 192k -movflags +faststart public/video/scene.mp4
+ffmpeg -ss 30 -i public/video/scene.mp4 -frames:v 1 -vf scale=1280:-2 -q:v 4 public/video/scene.jpg
+```
+
+Every file here is copied into each Vercel deployment. For more than a few videos, prefer YouTube or Vimeo links: they stream better on phones and keep the site small.
 
 ### Contact form
 
