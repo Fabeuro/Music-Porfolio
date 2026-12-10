@@ -39,7 +39,7 @@ tracks:
     duration: ''
     note: Played in a cathedral where you find a weeping angel in purgatory.
   - title: Pressure
-    src: /audio/pressure.mp3
+    src: /audio/Pressure Finished.mp3
     duration: More ambient music for a safe zone
     note: ''
   - title: Tension
