@@ -7,7 +7,7 @@ colors: ['#f5b84a', '#b8325a']
 tags: [film, orchestral]
 credits:
   - role: Composer
-    name: Your Name
+    name: Mathéo Mourot
   - role: Director
     name: Director Name
 tracks:

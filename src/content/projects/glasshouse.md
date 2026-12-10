@@ -12,7 +12,7 @@ links:
     url: https://music.apple.com/
 credits:
   - role: Written & produced by
-    name: Your Name
+    name: Mathéo Mourot
   - role: Drums
     name: Musician Name
   - role: Mixed by

@@ -10,7 +10,7 @@ links:
     url: https://store.steampowered.com/
 credits:
   - role: Composer & sound designer
-    name: Your Name
+    name: Mathéo Mourot
   - role: Developer
     name: Studio Name
 tracks:

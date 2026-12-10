@@ -1,44 +1,121 @@
 ---
+import { Image } from 'astro:assets';
 import Base from '../layouts/Base.astro';
 import Icon from '../components/Icon.astro';
 import { site } from '../config';
+import profile from '../assets/profile.webp';
 
-// Placeholder content — edit freely.
 const services = [
-  { title: 'Composition', text: 'Original scores for film, games and media, from sketches to final stems.' },
-  { title: 'Production & mixing', text: 'Arrangement, production and mix for artists and bands.' },
-  { title: 'Sound design', text: 'Textures, ambiences and UI sounds built from scratch.' },
+  {
+    title: 'Game scoring',
+    text: 'Original soundtracks and in-game music — main menu themes, gameplay tracks and music for narrative scenes.',
+  },
+  {
+    title: 'Sound design',
+    text: 'Complete sound design and SFX for games across puzzle, fighting, strategy and other genres.',
+  },
+  {
+    title: 'Game development',
+    text: 'Unity and C# prototyping, gameplay and level design, 3D art and creative direction.',
+  },
 ];
 
-const tools = ['Ableton Live', 'Logic Pro', 'Kontakt', 'Serum', 'Modular synths', 'Piano', 'Field recording'];
+const experience = [
+  {
+    group: 'Music & audio',
+    items: [
+      {
+        years: '2026',
+        role: 'Contract Composer',
+        org: 'Steelbox Games',
+        text: 'Original gameplay background music for a contracted game project (4-month contract).',
+      },
+      { years: '', role: 'Audio Designer', org: 'USC Advanced Game Project', text: '' },
+      {
+        years: '2025–now',
+        role: 'Game Composer',
+        org: 'Rak2 Games',
+        text: 'Soundtracks and in-game music for simulator games, including main menu and gameplay tracks for Barely Developers.',
+      },
+      {
+        years: '2024–25',
+        role: 'Composer & Sound Designer',
+        org: 'Meta',
+        text: 'Original music and complete sound design for five games across puzzle, fighting, strategy and other genres.',
+      },
+      {
+        years: '2021–22',
+        role: 'Musical Score Composer',
+        org: 'El Club de Los Caballeros',
+        text: 'Music for narrative scenes and dance choreography, plus original lyrics, for a stage musical in Uruguay — collaborating in Spanish.',
+      },
+    ],
+  },
+  {
+    group: 'Game development & direction',
+    items: [
+      {
+        years: '2025–now',
+        role: 'Art Director',
+        org: 'F16 Gamez — Snap Jaw',
+        text: 'Visual development for a roguelike horror fishing game, plus original music, sound effects, level design and programming.',
+      },
+      {
+        years: '2019–now',
+        role: 'Founder & Creative Director',
+        org: 'tNP Studios',
+        text: 'Leading multidisciplinary teams on Rift: Genesis, a first-person momentum-driven melee action game built in Unity.',
+      },
+    ],
+  },
+];
 
-const credits = [
-  { year: '2026', what: 'Original score', who: 'Short film — Studio Name' },
-  { year: '2025', what: 'Soundtrack', who: 'Indie game — Developer Name' },
-  { year: '2025', what: 'Production', who: 'Single — Artist Name' },
-  { year: '2024', what: 'Sound design', who: 'Installation — Gallery Name' },
+const skills = [
+  {
+    label: 'Music & audio',
+    items: ['Original scoring', 'Soundtrack composition', 'Sound design', 'SFX', 'Piano', 'Guitar', 'Ableton Live', 'Serum'],
+  },
+  { label: 'Game development', items: ['Unity', 'C#', 'Gameplay & level design', 'Prototyping', 'Playtesting'] },
+  {
+    label: 'Art & direction',
+    items: ['Blender', '3D modeling', 'Animation', 'VFX', 'Creative direction', 'Team leadership'],
+  },
+  { label: 'Languages', items: ['English', 'French', 'Spanish'] },
 ];
 ---
 
-<Base title="About" description={`About ${site.name}, ${site.role.toLowerCase()}.`}>
+<Base title="About" description={`About ${site.name}, ${site.role.toLowerCase()} based in ${site.location}.`}>
   <section class="container section intro">
-    <div class="portrait" aria-hidden="true">
-      <span>{site.name.split(' ').map((w) => w[0]).join('')}</span>
+    <div class="portrait">
+      <Image
+        src={profile}
+        alt={`Portrait of ${site.name}`}
+        widths={[260, 520]}
+        sizes="(max-width: 700px) 200px, 260px"
+        loading="eager"
+      />
     </div>
     <div class="bio">
-      <p class="eyebrow">About</p>
+      <p class="eyebrow">Game composer · Sound designer · Game developer</p>
       <h1>Hi, I'm {site.name}.</h1>
       <div class="prose">
         <p>
-          This is where your bio goes. A couple of short paragraphs work best: where you're from, how you got into
-          music, and what kind of work you love doing.
+          I'm a composer and multidisciplinary game developer based in Los Angeles, studying Game Development and
+          Interactive Design at USC's School of Cinematic Arts as a Gerald A. Lawson Scholarship recipient.
         </p>
         <p>
-          Mention the sounds and stories that drive you, the people you've worked with, or what you're exploring right
-          now. Keep it personal — visitors want to know who's behind the music.
+          I write original scores and build complete sound for games — main menu themes, gameplay music and sound
+          effects — and combine that musical storytelling with hands-on Unity development, game art and creative
+          direction.
+        </p>
+        <p>
+          Since 2019 I've run tNP Studios, leading teams of developers, artists, writers, voice actors and composers.
         </p>
       </div>
-      <p class="loc muted"><Icon name="pin" size={16} /> {site.location}</p>
+      <ul class="facts muted">
+        <li><Icon name="pin" size={16} /> {site.location}</li>
+        <li>English · French · Spanish</li>
+      </ul>
     </div>
   </section>
 
@@ -58,26 +135,63 @@ const credits = [
 
   <section class="container section split">
     <div>
-      <h2 class="title">Selected credits</h2>
-      <ul class="credits">
-        {
-          credits.map((c) => (
-            <li>
-              <span class="mono muted">{c.year}</span>
-              <span>{c.what}</span>
-              <span class="muted">{c.who}</span>
-            </li>
-          ))
-        }
-      </ul>
+      <h2 class="title">Experience</h2>
+      {
+        experience.map((g) => (
+          <div class="group">
+            <p class="eyebrow">{g.group}</p>
+            <ul class="timeline">
+              {g.items.map((item) => (
+                <li>
+                  <span class="years mono">{item.years}</span>
+                  <div>
+                    <p class="role">
+                      {item.role} <span class="muted">· {item.org}</span>
+                    </p>
+                    {item.text && <p class="desc muted">{item.text}</p>}
+                  </div>
+                </li>
+              ))}
+            </ul>
+          </div>
+        ))
+      }
     </div>
-    <div>
-      <h2 class="title">Tools</h2>
-      <ul class="tools">
-        {tools.map((t) => <li class="chip">{t}</li>)}
-      </ul>
+
+    <aside class="side">
+      <div>
+        <h2 class="title">Education</h2>
+        <div class="edu">
+          <h3>University of Southern California</h3>
+          <p class="muted">School of Cinematic Arts</p>
+          <p class="muted">BFA, Game Development and Interactive Design</p>
+          <div class="edu-meta">
+            <span class="mono muted">2023–2027</span>
+            <span class="chip">Gerald A. Lawson Scholarship</span>
+          </div>
+        </div>
+      </div>
+
+      <div>
+        <h2 class="title">Skills</h2>
+        <div class="skills">
+          {
+            skills.map((g) => (
+              <div>
+                <h3 class="skill-label">{g.label}</h3>
+                <ul class="chips">
+                  {g.items.map((t) => (
+                    <li class="chip">{t}</li>
+                  ))}
+                </ul>
+              </div>
+            ))
+          }
+        </div>
+      </div>
+
       <a href="/contact" class="btn btn-primary cta">Work with me <Icon name="arrow-right" /></a>
-    </div>
+    </aside>
   </section>
 </Base>
 
@@ -92,19 +206,25 @@ const credits = [
   .portrait {
     position: relative;
     aspect-ratio: 4 / 5;
-    display: grid;
-    place-items: end start;
-    padding: 18px;
+    overflow: hidden;
     border-radius: var(--radius);
-    background:
-      radial-gradient(90% 70% at 20% 10%, #4b5cff, transparent 60%),
-      radial-gradient(90% 80% at 100% 100%, #c9f25d55, transparent 60%),
-      #141418;
+    background: var(--bg-elev);
+  }
+
+  .portrait img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center;
+  }
+
+  .portrait::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
     box-shadow: inset 0 0 0 1px var(--line);
-    font-size: 48px;
-    font-weight: 700;
-    letter-spacing: -0.05em;
-    color: rgb(255 255 255 / 0.85);
+    pointer-events: none;
   }
 
   .bio {
@@ -112,11 +232,20 @@ const credits = [
     gap: 16px;
   }
 
-  .loc {
+  .facts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 20px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    font-size: 14px;
+  }
+
+  .facts li {
     display: inline-flex;
     align-items: center;
     gap: 6px;
-    font-size: 14px;
   }
 
   .title {
@@ -131,6 +260,7 @@ const credits = [
 
   .service {
     display: grid;
+    align-content: start;
     gap: 6px;
     padding: 20px;
     border: 1px solid var(--line);
@@ -144,27 +274,102 @@ const credits = [
 
   .split {
     display: grid;
-    grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+    grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
     gap: clamp(28px, 5vw, 56px);
+    align-items: start;
   }
 
-  .credits {
+  /* Experience */
+  .group + .group {
+    margin-top: 28px;
+  }
+
+  .group .eyebrow {
+    margin-bottom: 8px;
+  }
+
+  .timeline {
     margin: 0;
     padding: 0;
     list-style: none;
     border-top: 1px solid var(--line);
   }
 
-  .credits li {
+  .timeline li {
     display: grid;
-    grid-template-columns: 52px minmax(0, 1fr) minmax(0, 1.3fr);
+    grid-template-columns: 76px minmax(0, 1fr);
     gap: 12px;
-    padding: 11px 0;
+    padding: 12px 0;
     border-bottom: 1px solid var(--line);
     font-size: 14px;
   }
 
-  .tools {
+  .years {
+    padding-top: 2px;
+    font-size: 12px;
+    color: var(--dim);
+  }
+
+  .role {
+    font-weight: 500;
+  }
+
+  .role .muted {
+    font-weight: 400;
+  }
+
+  .desc {
+    margin-top: 2px;
+    font-size: 13px;
+    line-height: 1.5;
+  }
+
+  /* Sidebar */
+  .side {
+    display: grid;
+    gap: 36px;
+    justify-items: start;
+  }
+
+  .side > div {
+    width: 100%;
+  }
+
+  .edu {
+    display: grid;
+    gap: 2px;
+    padding: 20px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    background: var(--bg-elev);
+    font-size: 14px;
+  }
+
+  .edu h3 {
+    margin-bottom: 4px;
+  }
+
+  .edu-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+    margin-top: 12px;
+  }
+
+  .skills {
+    display: grid;
+    gap: 16px;
+  }
+
+  .skill-label {
+    margin-bottom: 8px;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--muted);
+  }
+
+  .chips {
     display: flex;
     flex-wrap: wrap;
     gap: 6px;
@@ -173,11 +378,7 @@ const credits = [
     list-style: none;
   }
 
-  .cta {
-    margin-top: 28px;
-  }
-
-  @media (max-width: 700px) {
+  @media (max-width: 760px) {
     .intro,
     .split {
       grid-template-columns: 1fr;
@@ -185,14 +386,6 @@ const credits = [
 
     .portrait {
       max-width: 200px;
-    }
-
-    .credits li {
-      grid-template-columns: 44px 1fr;
-    }
-
-    .credits li > :last-child {
-      grid-column: 2;
     }
   }
 </style>

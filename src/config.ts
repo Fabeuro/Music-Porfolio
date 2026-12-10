@@ -3,13 +3,13 @@
  * about page, contact page and SEO tags.
  */
 export const site = {
-  name: 'Your Name',
-  role: 'Composer & Producer',
+  name: 'Mathéo Mourot',
+  role: 'Game Composer & Sound Designer',
   tagline: 'Music for films, games and late-night headphones.',
   description:
-    'Portfolio of Your Name — composer and producer writing music for film, games and independent releases.',
-  location: 'City, Country',
-  email: 'hello@example.com',
+    'Portfolio of Mathéo Mourot — game composer, sound designer and game developer based in Los Angeles.',
+  location: 'Los Angeles, CA',
+  email: 'matheo.fmourot@gmail.com',
 
   /** Short status line shown on the home and contact pages. Set to '' to hide. */
   availability: 'Open for commissions — early 2027',
@@ -21,11 +21,9 @@ export const site = {
   formEndpoint: '',
 
   socials: [
-    { label: 'Spotify', url: 'https://open.spotify.com/' },
-    { label: 'Bandcamp', url: 'https://bandcamp.com/' },
-    { label: 'SoundCloud', url: 'https://soundcloud.com/' },
-    { label: 'Instagram', url: 'https://instagram.com/' },
-    { label: 'YouTube', url: 'https://youtube.com/' },
+    { label: 'LinkedIn', url: 'https://www.linkedin.com/in/matheo-mourot/' },
+    { label: 'Instagram', url: 'https://www.instagram.com/carbon_dev/' },
+    { label: 'YouTube', url: 'https://www.youtube.com/@CarbonDev' },
   ],
 };
 

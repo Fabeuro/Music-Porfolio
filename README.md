@@ -16,7 +16,29 @@ npm run dev      # http://localhost:4321
 npm run build    # production build into dist/
 ```
 
-## Editing content
+## Content manager (add / edit / delete projects)
+
+Projects are managed in a visual editor at **`/admin/index.html`** ([Sveltia CMS](https://sveltiacms.app)). It lets you create and delete projects, upload audio and cover art, write descriptions, set genre tags, reorder tracks, and add credits and links.
+
+Every save is committed to the GitHub repo, and Vercel automatically redeploys the site, so changes are live about a minute later.
+
+**On the live site** (once deployed on Vercel):
+
+1. Go to `https://<your-site>/admin/index.html`.
+2. Click **Sign In Using Access Token**. (The "Sign In with GitHub" button needs a separate OAuth service, so it won't work here.)
+3. Create a GitHub token when it asks. Use a *fine-grained* token with access to the `Music-Porfolio` repo and **Contents: Read and write** permission. The token is stored only in your browser.
+
+**Locally** (Chrome or Edge, with `npm run dev` running):
+
+1. Open `http://localhost:4321/admin/index.html` and click **Work with Local Repository**.
+2. Pick this project folder. Edits are written straight to the files and show up on the dev site instantly.
+3. Commit and push when you're happy.
+
+The editor's fields are defined in `public/admin/config.yml`. If you add a field there, add it to `src/content.config.ts` too.
+
+**Audio tips:** upload MP3s (192–320 kbps, under ~20 MB each). WAVs are too big to stream well. Uploaded audio goes to `public/audio/` and covers go to `src/content/projects/covers/` (they're automatically resized). If the library grows into hundreds of tracks, move audio to external storage. Sveltia supports S3, Cloudflare R2 and others via `media_libraries`.
+
+## Editing content by hand
 
 | What | Where |
 | --- | --- |
@@ -36,7 +58,7 @@ type: EP                    # free text; drives the gallery filters
 release: 2027-01-15
 summary: One-line description.
 colors: ['#ff6a3d', '#4b3dff']   # placeholder cover gradient
-cover: ./covers/my-project.jpg   # optional, relative to this file
+cover: covers/my-project.jpg     # optional, relative to this file
 featured: true              # optional, shows on the home page hero
 tags: [ambient]
 links:

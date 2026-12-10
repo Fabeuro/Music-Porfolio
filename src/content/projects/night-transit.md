@@ -13,7 +13,7 @@ links:
     url: https://bandcamp.com/
 credits:
   - role: Written & produced by
-    name: Your Name
+    name: Mathéo Mourot
   - role: Mastered by
     name: Engineer Name
   - role: Artwork

@@ -1,0 +1,154 @@
+# yaml-language-server: $schema=https://unpkg.com/@sveltia/cms/schema/sveltia-cms.json
+#
+# Content manager for the portfolio. Open /admin/index.html on the live site
+# (or on localhost while running `npm run dev`). Every save is committed to
+# GitHub, and Vercel redeploys the site automatically.
+
+backend:
+  name: github
+  repo: Fabeuro/Music-Porfolio
+  branch: main
+  commit_messages:
+    create: 'Add project "{{slug}}"'
+    update: 'Update project "{{slug}}"'
+    delete: 'Delete project "{{slug}}"'
+    uploadMedia: 'Upload "{{path}}"'
+    deleteMedia: 'Delete "{{path}}"'
+
+# Default upload location for anything without its own folder below.
+media_folder: /public/media
+public_folder: /media
+
+collections:
+  - name: projects
+    label: Projects
+    label_singular: Project
+    description: Albums, EPs, singles, scores and soundtracks. Saved changes go live in about a minute.
+    icon: library_music
+    folder: src/content/projects
+    extension: md
+    format: frontmatter
+    summary: '{{title}} · {{type}}'
+    thumbnail: cover
+    sortable_fields: [title, release]
+    fields:
+      - name: title
+        label: Title
+        widget: string
+
+      - name: type
+        label: Type
+        widget: select
+        options: [Album, EP, Single, Score, Soundtrack, Sound Design, Collaboration]
+        default: EP
+        hint: Used for the filter buttons on the Work page.
+
+      - name: release
+        label: Release date
+        widget: datetime
+        type: date
+        hint: Projects are listed newest first.
+
+      - name: summary
+        label: Short description
+        widget: text
+        hint: One or two sentences shown at the top of the project page and in link previews.
+
+      - name: tags
+        label: Genre tags
+        widget: list
+        required: false
+        hint: One tag per row, e.g. ambient, orchestral, electronic.
+
+      - name: tracks
+        label: Tracks
+        label_singular: Track
+        widget: list
+        min: 1
+        summary: '{{fields.title}}'
+        hint: Drag to reorder. The first track plays when visitors press Play.
+        fields:
+          - name: title
+            label: Title
+            widget: string
+          - name: src
+            label: Audio file
+            widget: file
+            accept: 'audio/*'
+            media_folder: /public/audio
+            public_folder: /audio
+            hint: MP3 recommended (192–320 kbps). Keep files under ~20 MB.
+          - name: duration
+            label: Duration
+            widget: string
+            required: false
+            hint: Optional, e.g. 3:42. Leave empty and it is read from the audio file.
+          - name: note
+            label: Note
+            widget: string
+            required: false
+            hint: Optional small line under the title, e.g. "feat. Someone".
+
+      - name: cover
+        label: Cover art
+        widget: image
+        required: false
+        media_folder: covers
+        public_folder: covers
+        hint: Square image, at least 1000×1000 px. Leave empty to use the colour gradient below.
+
+      - name: colors
+        label: Placeholder cover colours
+        widget: list
+        required: false
+        min: 2
+        max: 2
+        default: ['#3a3a44', '#16161a']
+        field:
+          name: color
+          label: Colour
+          widget: color
+        hint: Two colours for the generated cover, used until you add cover art.
+
+      - name: featured
+        label: Feature on the home page
+        widget: boolean
+        required: false
+        default: false
+        hint: The newest featured project is shown as "Latest release" on the home page.
+
+      - name: links
+        label: Streaming & store links
+        label_singular: Link
+        widget: list
+        required: false
+        summary: '{{fields.label}}'
+        fields:
+          - name: label
+            label: Label
+            widget: string
+            hint: e.g. Spotify, Bandcamp, Steam, YouTube
+          - name: url
+            label: URL
+            widget: string
+
+      - name: credits
+        label: Credits
+        label_singular: Credit
+        widget: list
+        required: false
+        summary: '{{fields.role}}: {{fields.name}}'
+        fields:
+          - name: role
+            label: Role
+            widget: string
+            hint: e.g. Composer, Mixed by, Director
+          - name: name
+            label: Name
+            widget: string
+
+      - name: body
+        label: Description / liner notes
+        widget: markdown
+        required: false
+        hint: Shown in the Notes section of the project page.
