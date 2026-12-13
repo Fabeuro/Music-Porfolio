@@ -19,7 +19,7 @@ tracks:
     duration: ''
     note: A cue I made for a horde section in the game. Its more experimental than anything.
   - title: Bolts and Nuts
-    src: /audio/bolts.mp3
+    src: /audio/nuts-and-bolts-final.mp3
     duration: ''
     note: One of the lobby songs in the hub area before you start a run.
   - title: Chase Loop
